@@ -83,10 +83,12 @@ const mlLinks = [
   { id: "ml-map", label: "ML lens", icon: "02" },
   { id: "ml-foundations", label: "AI + ML", icon: "03" },
   { id: "ml-generative", label: "Generative AI", icon: "04" },
-  { id: "ml-data", label: "Data flow", icon: "05" },
-  { id: "ml-models", label: "Models", icon: "06" },
-  { id: "ml-responsible", label: "Responsible use", icon: "07" },
-  { id: "ml-glossary", label: "Glossary", icon: "08" },
+  { id: "ml-learning", label: "How models learn", icon: "05" },
+  { id: "ml-data", label: "Data flow", icon: "06" },
+  { id: "ml-preprocessing", label: "Preprocessing", icon: "07" },
+  { id: "ml-models", label: "Models + metrics", icon: "08" },
+  { id: "ml-responsible", label: "Responsible use", icon: "09" },
+  { id: "ml-glossary", label: "Glossary", icon: "10" },
 ];
 
 const menuVariants = {
