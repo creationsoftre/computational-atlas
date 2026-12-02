@@ -72,10 +72,11 @@ const cloudLinks = [
   { id: "cloud-foundations", label: "Foundations", icon: "03" },
   { id: "cloud-architecture", label: "Architecture", icon: "04" },
   { id: "cloud-networking", label: "Networking", icon: "05" },
-  { id: "cloud-security", label: "Security", icon: "06" },
-  { id: "cloud-operations", label: "Operations", icon: "07" },
-  { id: "cloud-business", label: "Business", icon: "08" },
-  { id: "cloud-glossary", label: "Glossary", icon: "09" },
+  { id: "cloud-load-balancer", label: "Load balancer", icon: "06" },
+  { id: "cloud-security", label: "Security", icon: "07" },
+  { id: "cloud-operations", label: "Operations", icon: "08" },
+  { id: "cloud-business", label: "Business", icon: "09" },
+  { id: "cloud-glossary", label: "Glossary", icon: "10" },
 ];
 
 const mlLinks = [
@@ -156,9 +157,9 @@ function Navigation({ topic, onHome }) {
         )}
       </AnimatePresence>
 
-      <button className="fab-nav__home" type="button" onClick={onHome} aria-label="Return to topic selection">Topics</button>
+      <button className="fab-nav__home" data-gsap-button type="button" onClick={onHome} aria-label="Return to topic selection">Topics</button>
       <div className="fab-nav__current" aria-hidden="true"><span>{current.icon}</span>{current.label}</div>
-      <motion.button className="fab-nav__button" type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-controls="section-navigation" aria-label={open ? "Close section navigation" : `Open section navigation. Current section: ${current.label}`} whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.92 }} transition={{ type: "spring", stiffness: 500, damping: 28 }}>
+      <motion.button className="fab-nav__button" data-gsap-button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-controls="section-navigation" aria-label={open ? "Close section navigation" : `Open section navigation. Current section: ${current.label}`} whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.92 }} transition={{ type: "spring", stiffness: 500, damping: 28 }}>
         <motion.span className="fab-nav__ring" animate={{ scale: open ? 1.16 : 1, opacity: open ? 0 : .45 }} transition={{ duration: .3 }} />
         <motion.i animate={{ rotate: open ? 45 : 0 }} transition={{ type: "spring", stiffness: 520, damping: 28 }} />
         <motion.i animate={{ rotate: open ? -45 : 90 }} transition={{ type: "spring", stiffness: 520, damping: 28 }} />

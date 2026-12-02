@@ -1,0 +1,19 @@
+import { useMemo, useState } from "react";
+import { motion } from "motion/react";
+
+const strategies = {
+  "Round robin": "Requests move through healthy servers in order.",
+  "Least connections": "The next request prefers the server with the fewest active connections.",
+  "Weighted round robin": "Higher-capacity servers receive more traffic.",
+  "IP hash": "A stable client key tends to return to the same healthy server.",
+};
+const serverNames = ["API 01", "API 02", "API 03", "API 04"];
+
+function LoadBalancerExplorer() {
+  const [strategy, setStrategy] = useState("Round robin"); const [failed, setFailed] = useState(3); const [traffic, setTraffic] = useState(5);
+  const assignments = useMemo(() => Array.from({ length: traffic }, (_, index) => { const available = serverNames.map((_, serverIndex) => serverIndex).filter((serverIndex) => serverIndex !== failed); if (!available.length) return null; if (strategy === "Least connections") return available[index % available.length]; if (strategy === "Weighted round robin") return available[[0, 0, 1, 2, 2, 3][index % 6] % available.length]; if (strategy === "IP hash") return available[(index * 3 + 1) % available.length]; return available[index % available.length]; }), [failed, strategy, traffic]);
+  const counts = serverNames.map((_, index) => assignments.filter((item) => item === index).length);
+  return <section className="lb-explorer" id="cloud-load-balancer"><header className="lb-explorer__heading"><div><p className="cloud-kicker">REFERENCE EXPLORER / CLOUD</p><h2>How a load balancer works</h2></div><p>Requests enter one stable endpoint. The load balancer applies a routing policy, checks backend health, and forwards traffic to an available service.</p></header><div className="lb-explorer__controls"><label>Routing strategy<select value={strategy} onChange={(e) => setStrategy(e.target.value)}>{Object.keys(strategies).map((item) => <option key={item}>{item}</option>)}</select></label><label>Traffic volume<output>{traffic} requests</output><input type="range" min="2" max="8" value={traffic} onChange={(e) => setTraffic(Number(e.target.value))} /></label><label>Simulate failure<select value={failed} onChange={(e) => setFailed(Number(e.target.value))}><option value={-1}>All healthy</option>{serverNames.map((server, index) => <option value={index} key={server}>{server} offline</option>)}</select></label></div><div className="lb-explorer__figure"><div className="lb-endpoint"><span className="lb-node-icon">↔</span><strong>Clients</strong><small>Requests</small></div><div className="lb-flow"><i /><i /><i /><i /></div><div className="lb-balancer"><span className="lb-node-icon">⇄</span><strong>Load balancer</strong><small>{strategy}</small></div><div className="lb-branches">{serverNames.map((server, index) => <motion.div className={`lb-server ${failed === index ? "is-failed" : ""}`} layout key={server}><div><span className="lb-node-icon">▦</span><strong>{server}</strong></div><small>{failed === index ? "unhealthy" : `${counts[index]} routed`}</small><i style={{ transform: `scaleX(${Math.max(.08, counts[index] / Math.max(1, traffic))})` }} /></motion.div>)}</div>{assignments.map((target, index) => target === null ? null : <motion.span className="lb-packet" key={`${strategy}-${failed}-${traffic}-${index}`} initial={{ opacity: 0, x: 0, y: 0 }} animate={{ opacity: [0, 1, 1, 0], x: [0, 90, 180, 270], y: [0, 0, (target - 1.5) * 52, (target - 1.5) * 52] }} transition={{ duration: 1.4, delay: index * .08, repeat: Infinity, repeatDelay: .8 }} />)}</div><div className="lb-explorer__explanation"><strong>{strategy}</strong><span>{strategies[strategy]}</span><small>Layer 4 routing can use connection information; Layer 7 routing can inspect application details such as host, path, or headers. This conceptual explorer simplifies those boundaries.</small></div></section>;
+}
+
+export default LoadBalancerExplorer;

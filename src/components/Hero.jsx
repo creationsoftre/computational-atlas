@@ -1,4 +1,5 @@
 import { motion } from "motion/react";
+import DataStructureAtlas from "./DataStructureAtlas";
 
 const heroContainer = {
   hidden: {},
@@ -69,6 +70,7 @@ function Hero() {
           </motion.a>
         </motion.div>
       </motion.div>
+      <DataStructureAtlas />
 
       <motion.a
         className="hero__scroll-indicator"
