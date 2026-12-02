@@ -80,8 +80,8 @@ const cloudLinks = [
 
 const mlLinks = [
   { id: "ml-overview", label: "Overview", icon: "01" },
-  { id: "ml-map", label: "ML lens", icon: "02" },
-  { id: "ml-foundations", label: "AI + ML", icon: "03" },
+  { id: "ml-map", label: "Machine learning lens", icon: "02" },
+  { id: "ml-foundations", label: "Artificial intelligence", icon: "03" },
   { id: "ml-generative", label: "Generative AI", icon: "04" },
   { id: "ml-learning", label: "How models learn", icon: "05" },
   { id: "ml-data", label: "Data flow", icon: "06" },
