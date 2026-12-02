@@ -41,6 +41,14 @@ const topics = [
     meta: "6 modules / Architecture guide",
     accent: "cyan",
   },
+  {
+    id: "ml",
+    number: "06",
+    title: "Machine Learning",
+    description: "Learn how AI systems, model families, data pipelines, evaluation metrics, and responsible production use fit together.",
+    meta: "5 modules / Model labs",
+    accent: "pink",
+  },
 ];
 
 function TopicLanding({ onSelect }) {

@@ -78,6 +78,17 @@ const cloudLinks = [
   { id: "cloud-glossary", label: "Glossary", icon: "09" },
 ];
 
+const mlLinks = [
+  { id: "ml-overview", label: "Overview", icon: "01" },
+  { id: "ml-map", label: "ML lens", icon: "02" },
+  { id: "ml-foundations", label: "AI + ML", icon: "03" },
+  { id: "ml-generative", label: "Generative AI", icon: "04" },
+  { id: "ml-data", label: "Data flow", icon: "05" },
+  { id: "ml-models", label: "Models", icon: "06" },
+  { id: "ml-responsible", label: "Responsible use", icon: "07" },
+  { id: "ml-glossary", label: "Glossary", icon: "08" },
+];
+
 const menuVariants = {
   closed: { transition: { staggerChildren: 0.035, staggerDirection: -1 } },
   open: { transition: { delayChildren: 0.04, staggerChildren: 0.055 } },
@@ -89,7 +100,7 @@ const itemVariants = {
 };
 
 function Navigation({ topic, onHome }) {
-  const links = topic === "sdlc" ? sdlcLinks : topic === "architecture" ? architectureLinks : topic === "grc" ? grcLinks : topic === "cloud" ? cloudLinks : dsaLinks;
+  const links = topic === "sdlc" ? sdlcLinks : topic === "architecture" ? architectureLinks : topic === "grc" ? grcLinks : topic === "cloud" ? cloudLinks : topic === "ml" ? mlLinks : dsaLinks;
   const [active, setActive] = useState(links[0].id);
   const [open, setOpen] = useState(false);
   const navigationRef = useRef(null);
