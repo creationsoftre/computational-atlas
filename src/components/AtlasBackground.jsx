@@ -121,6 +121,44 @@ const contexts = {
       { trace: "storage-e", start: [790, 460], tone: "orange", duration: 6.4, delay: 2.5 },
     ],
   },
+  "computer-architecture": {
+    id: "computer-architecture",
+    label: "PROCESSOR / MEMORY",
+    accent: "#f18a3d",
+    secondary: "#b89af7",
+    grid: "memory",
+    traces: [
+      { id: "cpu-a", d: "M150 240 H420 V420 H700" },
+      { id: "cpu-b", d: "M700 420 H980 V220 H1390" },
+      { id: "cpu-c", d: "M700 420 V760 H1180 V650 H1450" },
+      { id: "cpu-d", d: "M420 240 V760 H700" },
+    ],
+    nodes: [[150, 240], [420, 240], [420, 760], [700, 420], [980, 220], [1180, 650], [1390, 220], [1450, 650]],
+    signals: [
+      { trace: "cpu-a", start: [150, 240], tone: "orange", duration: 4.8 },
+      { trace: "cpu-b", start: [700, 420], tone: "violet", duration: 5.6, delay: 1.1 },
+      { trace: "cpu-c", start: [700, 420], tone: "teal", duration: 6.2, delay: 2.3 },
+    ],
+  },
+  "operating-systems": {
+    id: "operating-systems",
+    label: "SCHEDULING / STATE",
+    accent: "#b89af7",
+    secondary: "#42d9c8",
+    grid: "trace",
+    traces: [
+      { id: "os-a", d: "M110 220 H420 V460 H710 V220 H1010 V700 H1450" },
+      { id: "os-b", d: "M110 700 H330 V460 H620 V820 H920 V520 H1450" },
+      { id: "os-c", d: "M710 220 V820" },
+      { id: "os-d", d: "M1010 220 V700" },
+    ],
+    nodes: [[110, 220], [420, 220], [420, 460], [710, 460], [710, 220], [1010, 220], [1010, 700], [1450, 700]],
+    signals: [
+      { trace: "os-a", start: [110, 220], tone: "violet", duration: 5.8 },
+      { trace: "os-b", start: [110, 700], tone: "teal", duration: 6.4, delay: 1.2 },
+      { trace: "os-c", start: [710, 220], tone: "orange", duration: 4.2, delay: 2.4 },
+    ],
+  },
   cloud: {
     id: "cloud",
     label: "DISTRIBUTED / ELASTIC",
@@ -188,6 +226,8 @@ const topicContext = {
   grc: "security",
   cloud: "cloud",
   ml: "machine-learning",
+  "computer-architecture": "computer-architecture",
+  "operating-systems": "operating-systems",
 };
 
 const sectionContext = {
@@ -203,6 +243,25 @@ const sectionContext = {
   "ml-preprocessing": "machine-learning",
   "ml-models": "machine-learning",
   "ml-data": "machine-learning",
+  "networking-overview": "networking",
+  "networking-models": "networking",
+  "networking-subnetting": "networking",
+  "networking-dns": "networking",
+  "networking-http": "networking",
+  "networking-transport": "networking",
+  "networking-proxies": "networking",
+  "networking-security": "security",
+  "computer-architecture-overview": "computer-architecture",
+  "computer-architecture-binary": "computer-architecture",
+  "computer-architecture-cpu": "computer-architecture",
+  "computer-architecture-memory": "computer-architecture",
+  "computer-architecture-compilation": "computer-architecture",
+  "operating-systems-overview": "operating-systems",
+  "operating-systems-processes": "operating-systems",
+  "operating-systems-scheduling": "operating-systems",
+  "operating-systems-concurrency": "operating-systems",
+  "operating-systems-memory": "operating-systems",
+  "operating-systems-kernel": "operating-systems",
 };
 
 function initialContextForTopic(topic) {

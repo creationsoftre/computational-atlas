@@ -79,6 +79,37 @@ const cloudLinks = [
   { id: "cloud-glossary", label: "Glossary", icon: "10" },
 ];
 
+const networkingLinks = [
+  { id: "networking-overview", label: "Overview", icon: "01" },
+  { id: "networking-models", label: "Layers", icon: "02" },
+  { id: "networking-subnetting", label: "Addressing", icon: "03" },
+  { id: "networking-dns", label: "DNS", icon: "04" },
+  { id: "networking-http", label: "HTTP journey", icon: "05" },
+  { id: "networking-transport", label: "Transport", icon: "06" },
+  { id: "networking-proxies", label: "Proxies", icon: "07" },
+  { id: "networking-security", label: "Security", icon: "08" },
+  { id: "networking-glossary", label: "Glossary", icon: "09" },
+];
+
+const computerArchitectureLinks = [
+  { id: "computer-architecture-overview", label: "Overview", icon: "01" },
+  { id: "computer-architecture-binary", label: "Representation", icon: "02" },
+  { id: "computer-architecture-cpu", label: "CPU cycle", icon: "03" },
+  { id: "computer-architecture-memory", label: "Memory", icon: "04" },
+  { id: "computer-architecture-compilation", label: "Compilation", icon: "05" },
+  { id: "computer-architecture-glossary", label: "Glossary", icon: "06" },
+];
+
+const operatingSystemsLinks = [
+  { id: "operating-systems-overview", label: "Overview", icon: "01" },
+  { id: "operating-systems-processes", label: "Processes", icon: "02" },
+  { id: "operating-systems-scheduling", label: "Scheduling", icon: "03" },
+  { id: "operating-systems-concurrency", label: "Concurrency", icon: "04" },
+  { id: "operating-systems-memory", label: "Memory", icon: "05" },
+  { id: "operating-systems-kernel", label: "Kernel + files", icon: "06" },
+  { id: "operating-systems-glossary", label: "Glossary", icon: "07" },
+];
+
 const mlLinks = [
   { id: "ml-overview", label: "Overview", icon: "01" },
   { id: "ml-map", label: "Machine learning lens", icon: "02" },
@@ -103,7 +134,7 @@ const itemVariants = {
 };
 
 function Navigation({ topic, onHome, onAtlas }) {
-  const links = topic === "sdlc" ? sdlcLinks : topic === "architecture" ? architectureLinks : topic === "grc" ? grcLinks : topic === "cloud" ? cloudLinks : topic === "ml" ? mlLinks : dsaLinks;
+  const links = topic === "sdlc" ? sdlcLinks : topic === "architecture" ? architectureLinks : topic === "grc" ? grcLinks : topic === "cloud" ? cloudLinks : topic === "networking" ? networkingLinks : topic === "computer-architecture" ? computerArchitectureLinks : topic === "operating-systems" ? operatingSystemsLinks : topic === "ml" ? mlLinks : dsaLinks;
   const [active, setActive] = useState(links[0].id);
   const [open, setOpen] = useState(false);
   const navigationRef = useRef(null);

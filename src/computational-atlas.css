@@ -19,6 +19,38 @@
   --atlas-content-max: 1540px;
 }
 
+/* Computational Atlas 3.1: destination-aware atlas controls and collision-safe chapter framing. */
+.chapter-shell [id] { scroll-margin-top: 5.5rem; }
+.knowledge-atlas__figure { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.knowledge-atlas__map-tools { display: flex; margin-bottom: .75rem; gap: .4rem; align-items: center; flex-wrap: wrap; }
+.knowledge-atlas__map-tools button { min-width: 2rem; padding: .45rem .6rem; border: 1px solid var(--atlas-line); background: rgba(25,39,45,.68); color: var(--atlas-muted); font: .62rem Consolas, monospace; cursor: pointer; }
+.knowledge-atlas__map-tools button:hover, .knowledge-atlas__map-tools button:focus-visible, .knowledge-atlas__map-tools button.is-active { border-color: var(--atlas-orange); color: var(--atlas-orange); outline: none; }
+.knowledge-atlas__edges g { transition: opacity .3s ease; }
+.knowledge-atlas__edges g.is-dimmed { opacity: .16; }
+.knowledge-atlas__edge-label { fill: var(--atlas-orange); font: 1.35px Consolas, monospace; letter-spacing: .02em; pointer-events: none; }
+.knowledge-atlas__svg-node { transition: opacity .3s ease, filter .25s ease; }
+.knowledge-atlas__svg-node.is-dimmed { opacity: .2; }
+.knowledge-atlas__svg-node.is-related rect { stroke-width: .55; }
+.knowledge-atlas__history { display: flex; min-height: 2.8rem; padding: .7rem 0; border-top: 1px solid var(--atlas-line); border-bottom: 1px solid var(--atlas-line); gap: .45rem; align-items: center; flex-wrap: wrap; }
+.knowledge-atlas__history .atlas-kicker { margin-right: .35rem; }
+.knowledge-atlas__history button { padding: .35rem .5rem; border: 1px solid var(--atlas-line); background: rgba(25,39,45,.45); color: var(--atlas-muted); font: .62rem Consolas, monospace; cursor: pointer; }
+.knowledge-atlas__history button:hover, .knowledge-atlas__history button:focus-visible { border-color: var(--atlas-computation); color: var(--atlas-computation); outline: none; }
+.knowledge-atlas__history small { color: var(--atlas-muted); }
+.knowledge-atlas__relationships { display: grid; margin-top: 1.25rem; padding-top: .8rem; border-top: 1px solid var(--atlas-line); gap: .35rem; }
+.knowledge-atlas__relationships > span { color: var(--atlas-muted); font: .62rem Consolas, monospace; text-transform: uppercase; }
+.knowledge-atlas__relationships small { display: flex; color: var(--atlas-muted); font-size: .72rem; gap: .55rem; align-items: baseline; }
+.knowledge-atlas__relationships b { min-width: 8rem; color: var(--atlas-computation); font: .58rem Consolas, monospace; text-transform: uppercase; }
+.knowledge-atlas__detail { align-self: start; min-height: 0; max-height: 100%; overflow: auto; }
+
+@media (min-width: 851px) and (max-width: 1400px) {
+  .chapter-atmosphere { position: relative; top: auto; right: auto; width: min(calc(100% - 3rem), 32rem); margin: 5.5rem 1.5rem -3rem auto; }
+}
+
+@media (max-width: 900px) {
+  .knowledge-atlas__history { margin-top: 1rem; }
+  .knowledge-atlas__relationships b { min-width: 6.5rem; }
+}
+
 body { background: var(--atlas-graphite); color: var(--atlas-ink); cursor: auto; }
 body::selection { background: var(--atlas-orange); color: #101419; }
 button, a, input, select { -webkit-tap-highlight-color: transparent; }
@@ -183,7 +215,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .atlas-home__hero { grid-template-columns: 1fr; padding: 6rem 0 5rem; gap: 4rem; }.atlas-home__hero-copy, .atlas-home__lede, .atlas-home__actions, .atlas-home__signals { max-width: calc(100vw - 5rem); }.atlas-hero { justify-self: stretch; max-width: none; }.atlas-home__hero-index { display: none; }
   .atlas-directory__heading, .atlas-home__manifesto, .atlas-home__manifesto > div { grid-template-columns: 1fr; }.atlas-home__manifesto > div { gap: 1.5rem; }
   .atlas-trail { grid-template-columns: 3rem 4rem 1fr auto; }.atlas-trail__description { display: none; }
-  .knowledge-atlas { padding: 1.5rem; }.knowledge-atlas__body { grid-template-columns: 1fr; gap: 1.5rem; }.knowledge-atlas__map { height: 430px; }.knowledge-atlas__detail { min-height: 0; padding: 1.5rem 0 0; border-top: 1px solid var(--atlas-line); border-left: 0; }.knowledge-atlas__mobile-list { display: none; }
+  .knowledge-atlas { padding: 1.5rem; }.knowledge-atlas__body { grid-template-columns: 1fr; gap: 1.5rem; }.knowledge-atlas__map { height: 430px; }.knowledge-atlas__detail { min-height: 0; max-height: none; overflow: visible; padding: 1.5rem 0 0; border-top: 1px solid var(--atlas-line); border-left: 0; }.knowledge-atlas__mobile-list { display: none; }
 }
 
 @media (max-width: 600px) {
@@ -217,3 +249,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .knowledge-atlas__mobile-list button strong { font-size: .9rem; font-weight: 500; }
   .knowledge-atlas__mobile-list button small { color: var(--atlas-muted); line-height: 1.4; }
 }
+
+/* Knowledge Atlas technical figure metadata */
+.knowledge-atlas__figure-id { display: flex; justify-content: space-between; margin: .8rem 0 1rem; padding: .55rem .65rem; border: 1px solid rgba(255,180,84,.25); background: rgba(255,180,84,.05); align-items: center; gap: .8rem; }.knowledge-atlas__figure-id span { color: var(--atlas-muted); font: .62rem Consolas, monospace; text-transform: uppercase; }.knowledge-atlas__figure-id code { color: var(--atlas-orange); font: .67rem Consolas, monospace; }
+
+/* Architecture transformation explorer */
+.architecture-transformer { width: min(1160px, 100%); margin: 0 auto; padding: 1.5rem; border: 1px solid rgba(184,154,247,.28); background: linear-gradient(135deg, rgba(24,29,40,.94), rgba(13,24,29,.94)); }
+.architecture-transformer__header { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(15rem, .75fr); gap: 2rem; align-items: start; }.architecture-transformer__header h2 { max-width: 46rem; margin: .7rem 0 1rem; color: var(--atlas-ink); font-size: clamp(2.4rem, 5vw, 5rem); font-weight: 500; line-height: .92; letter-spacing: -.06em; }.architecture-transformer__header p { max-width: 43rem; }
+.architecture-transformer__progress { padding: 1rem; border-left: 2px solid var(--atlas-orange); background: rgba(255,180,84,.06); }.architecture-transformer__progress span { color: var(--atlas-orange); font: .65rem Consolas, monospace; letter-spacing: .1em; }.architecture-transformer__progress strong { display: block; margin: .9rem 0 .35rem; color: #e7f3f4; font-size: 1.35rem; font-weight: 500; }.architecture-transformer__progress p { margin: 0; color: var(--atlas-muted); font-size: .82rem; line-height: 1.5; }
+.architecture-transformer__controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 2rem 0 1rem; border-top: 1px solid var(--atlas-line); border-bottom: 1px solid var(--atlas-line); }.architecture-transformer__controls button { display: grid; min-height: 6.2rem; padding: .85rem; border: 0; border-right: 1px solid var(--atlas-line); background: transparent; color: var(--atlas-muted); text-align: left; cursor: pointer; gap: .25rem; }.architecture-transformer__controls button:last-child { border-right: 0; }.architecture-transformer__controls button:hover, .architecture-transformer__controls button:focus-visible, .architecture-transformer__controls button.active { background: rgba(66,217,200,.07); color: var(--atlas-ink); outline: none; }.architecture-transformer__controls button.active { box-shadow: inset 0 -2px var(--atlas-orange); }.architecture-transformer__controls span { color: var(--atlas-orange); font: .65rem Consolas, monospace; }.architecture-transformer__controls strong { font-size: 1rem; font-weight: 500; }.architecture-transformer__controls small { color: #829ba2; font-size: .65rem; line-height: 1.35; }
+.architecture-transformer__body { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(18rem, .9fr); gap: 1rem; align-items: stretch; }.architecture-transformer__diagram { min-height: 25rem; padding: 1rem; border: 1px solid rgba(66,217,200,.24); background: radial-gradient(circle at 45% 50%, rgba(66,217,200,.08), transparent 52%), #0d171d; }.architecture-transformer__diagram svg { display: block; width: 100%; height: 24rem; overflow: visible; }.architecture-transformer__signal { fill: none; stroke-linecap: round; }.architecture-transformer__node circle:first-child { opacity: .25; stroke: var(--atlas-teal); stroke-width: .8; }.architecture-transformer__node circle:nth-child(2) { fill: #172d33; stroke: var(--atlas-teal); stroke-width: 1; }.architecture-transformer__node--edge circle:nth-child(2) { fill: #37271e; stroke: var(--atlas-orange); }.architecture-transformer__node--data circle:nth-child(2) { fill: #28223d; stroke: #b89af7; }.architecture-transformer__node--broker circle:nth-child(2) { fill: #3a291e; stroke: var(--atlas-orange); }.architecture-transformer__node text { fill: #d6e6e7; font: 3px Consolas, monospace; }.architecture-transformer__legend { display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; color: #839ba1; font: .65rem Consolas, monospace; }.architecture-transformer__legend span { display: inline-flex; align-items: center; gap: .35rem; }.architecture-transformer__legend-dot { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; }.architecture-transformer__legend-dot--boundary { border: 1px solid var(--atlas-orange); background: rgba(255,180,84,.25); }.architecture-transformer__legend-dot--signal { border: 1px solid var(--atlas-teal); background: rgba(66,217,200,.3); }
+.architecture-transformer__detail { display: flex; min-height: 25rem; padding: 1.5rem; border: 1px solid rgba(184,154,247,.25); background: rgba(48,36,65,.15); flex-direction: column; }.architecture-transformer__detail h3 { margin: .55rem 0 .75rem; color: #f0f5f5; font-size: 2.5rem; font-weight: 500; letter-spacing: -.04em; }.architecture-transformer__detail > p { margin: 0 0 1.3rem; color: #a4b7bc; line-height: 1.6; }.architecture-transformer__detail dl { display: grid; margin: 0; gap: .8rem; }.architecture-transformer__detail dl div { padding-top: .7rem; border-top: 1px solid rgba(125,163,174,.2); }.architecture-transformer__detail dt { color: var(--atlas-orange); font: .65rem Consolas, monospace; text-transform: uppercase; }.architecture-transformer__detail dd { margin: .35rem 0 0; color: #c4d2d4; font-size: .85rem; line-height: 1.5; }.architecture-transformer__signals { display: grid; margin-top: auto; padding-top: 1.2rem; gap: .4rem; }.architecture-transformer__signals span { color: #81999f; font: .65rem Consolas, monospace; text-transform: uppercase; }.architecture-transformer__signals strong { padding: .45rem .55rem; border-left: 2px solid var(--atlas-teal); background: rgba(66,217,200,.06); color: #cfe9e9; font-size: .76rem; font-weight: 500; }
+.architecture-transformer__scrubber { display: grid; grid-template-columns: auto minmax(10rem, 1fr) auto; gap: 1rem; margin-top: 1rem; padding: .9rem 1rem; border: 1px solid var(--atlas-line); background: rgba(25,39,45,.45); align-items: center; }.architecture-transformer__scrubber label, .architecture-transformer__scrubber div { color: #8fa7ad; font: .67rem Consolas, monospace; }.architecture-transformer__scrubber input { width: 100%; accent-color: var(--atlas-orange); }.architecture-transformer__scrubber div { display: grid; gap: .25rem; text-align: right; }.architecture-transformer__scrubber strong { color: var(--atlas-teal); font-weight: 500; }
+@media (max-width: 850px) { .architecture-transformer__header, .architecture-transformer__body { grid-template-columns: 1fr; }.architecture-transformer__detail { min-height: 0; }.architecture-transformer__scrubber { grid-template-columns: 1fr; }.architecture-transformer__scrubber div { text-align: left; } }
+@media (max-width: 560px) { .architecture-transformer { padding: .8rem; }.architecture-transformer__controls { grid-template-columns: 1fr 1fr; }.architecture-transformer__controls button:nth-child(2) { border-right: 0; }.architecture-transformer__controls button:nth-child(-n + 2) { border-bottom: 1px solid var(--atlas-line); }.architecture-transformer__diagram { min-height: 18rem; padding: .5rem; }.architecture-transformer__diagram svg { height: 17rem; }.architecture-transformer__detail { padding: 1rem; }.architecture-transformer__detail h3 { font-size: 2rem; } }

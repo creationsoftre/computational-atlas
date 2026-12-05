@@ -1,5 +1,6 @@
 import { useState } from "react";
 import AnimatedSection from "./AnimatedSection";
+import ArchitectureTransformationExplorer from "./ArchitectureTransformationExplorer";
 
 const patterns = [
   { name: "Observer", type: "Behavioral", plain: "One object announces a change; other objects get notified.", example: "A weather app updates several screens when the temperature changes.", code: "weather.subscribe(screen)\nweather.set_temperature(72)\n# screen receives the update" },
@@ -227,6 +228,10 @@ function ArchitectureChapter() {
 
       <AnimatedSection className="architecture-chapter__section architecture-chapter__section--alt" id="architecture-patterns-analysis">
         <div className="architecture-chapter__content"><p className="section-label">Chapter 03 / part 2</p><h2>Zoom out from design patterns to architecture patterns.</h2><p className="architecture-chapter__description">A design pattern usually solves a local code problem. An architectural pattern organizes the shape of the whole system. A microservices architecture might use Observer inside one service and Repository at its data boundary.</p><div className="architecture-analysis-picker" role="tablist" aria-label="Architecture patterns">{architecturePatterns.map((item, index) => <button className={architecturePattern === index ? "active" : ""} type="button" role="tab" aria-selected={architecturePattern === index} onClick={() => setArchitecturePattern(index)} key={item.name}><span>0{index + 1}</span><strong>{item.name}</strong><small>{item.family}</small></button>)}</div><div className="architecture-analysis-card" role="tabpanel"><div><span className="architecture-kicker">{architecturePatterns[architecturePattern].family}</span><h3>{architecturePatterns[architecturePattern].name}</h3><p>{architecturePatterns[architecturePattern].summary}</p><strong>Common fit</strong><p>{architecturePatterns[architecturePattern].fit}</p></div><div><strong>Strengths</strong><ul>{architecturePatterns[architecturePattern].strengths.map((item) => <li key={item}>{item}</li>)}</ul><strong>Trade-off</strong><p>{architecturePatterns[architecturePattern].tradeoff}</p></div></div><div className="architecture-level-map"><span>Architecture pattern<br /><small>System organization</small></span><i>contains</i><span>Design pattern<br /><small>Component-level solution</small></span></div></div>
+      </AnimatedSection>
+
+      <AnimatedSection className="architecture-chapter__section" id="architecture-transformation">
+        <ArchitectureTransformationExplorer />
       </AnimatedSection>
 
       <AnimatedSection className="architecture-chapter__section" id="architecture-decisions-analysis">
