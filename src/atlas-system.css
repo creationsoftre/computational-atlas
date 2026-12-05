@@ -1,0 +1,61 @@
+/* Shared atlas system: one visual grammar across every discipline. */
+:root {
+  --atlas-canvas: #090d12;
+  --atlas-panel: #101820;
+  --atlas-panel-strong: #151f29;
+  --atlas-ink: #f4f8f8;
+  --atlas-muted: #93a4b1;
+  --atlas-line: rgba(163, 190, 202, .22);
+  --atlas-teal: #42d9c8;
+  --atlas-blue: #699bff;
+  --atlas-pink: #f09bc9;
+  --atlas-lime: #b7e45b;
+  --atlas-orange: #f49a62;
+}
+
+body { background: var(--atlas-canvas); }
+body[data-topic="dsa"] { --atlas-accent: var(--atlas-orange); }
+body[data-topic="sdlc"] { --atlas-accent: var(--atlas-blue); }
+body[data-topic="architecture"] { --atlas-accent: #9ad3ff; }
+body[data-topic="grc"] { --atlas-accent: #c49cff; }
+body[data-topic="cloud"] { --atlas-accent: var(--atlas-teal); }
+body[data-topic="ml"] { --atlas-accent: var(--atlas-pink); }
+
+.app-shell { position: relative; min-height: 100vh; overflow: clip; background: var(--atlas-canvas); }
+.page-transition { position: relative; transform-origin: 50% 50%; will-change: transform, opacity, clip-path; }
+.page-transition--home { min-height: 100vh; }
+.chapter-shell { min-height: 100vh; isolation: isolate; background: radial-gradient(circle at 82% 8%, color-mix(in srgb, var(--atlas-accent) 10%, transparent), transparent 30rem), var(--atlas-canvas); }
+.chapter-shell::before { position: fixed; z-index: -1; inset: 0; background: linear-gradient(90deg, transparent 0, rgba(255,255,255,.025) 1px, transparent 1px); background-size: 10rem 100%; opacity: .25; content: ""; pointer-events: none; }
+.chapter-shell__content { position: relative; z-index: 1; }
+
+.chapter-atmosphere { position: absolute; z-index: 2; top: 5.5rem; right: clamp(1.5rem, 5vw, 5rem); display: grid; width: min(29rem, 30vw); padding: 1rem; border: 1px solid color-mix(in srgb, var(--atlas-accent) 42%, var(--atlas-line)); background: linear-gradient(135deg, rgba(255,255,255,.045), rgba(255,255,255,.008)); color: var(--atlas-ink); gap: 1rem; pointer-events: none; }
+.chapter-atmosphere__copy { display: grid; gap: .35rem; }
+.chapter-atmosphere__copy span, .chapter-atmosphere__legend { color: var(--atlas-accent); font: .68rem Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; }
+.chapter-atmosphere__copy strong { max-width: 14rem; font-size: clamp(1.2rem, 2vw, 1.7rem); letter-spacing: -.04em; }
+.chapter-atmosphere__copy p { max-width: 19rem; margin: 0; color: var(--atlas-muted); font-size: .82rem; line-height: 1.45; }
+.chapter-atmosphere svg { width: 100%; min-height: 8rem; overflow: visible; }
+.chapter-atmosphere__grid { fill: none; stroke: var(--atlas-accent); opacity: .08; stroke-width: .45; }
+.chapter-atmosphere line { stroke: color-mix(in srgb, var(--atlas-accent) 75%, white); stroke-width: .7; stroke-dasharray: 3 2; opacity: .7; }
+.chapter-atmosphere circle { fill: var(--atlas-canvas); stroke: var(--atlas-accent); stroke-width: 1.2; }
+.chapter-atmosphere text { fill: var(--atlas-accent); font: 3px Consolas, monospace; }
+.chapter-atmosphere__legend { display: flex; gap: .45rem; align-items: center; }
+.chapter-atmosphere__legend i { width: .45rem; height: .45rem; border-radius: 50%; background: var(--atlas-accent); box-shadow: 0 0 1rem var(--atlas-accent); }
+
+/* Restore the native pointer as a guaranteed fallback. The custom ring is additive. */
+.custom-cursor { z-index: 10000; border-color: var(--atlas-accent, var(--atlas-teal)); mix-blend-mode: normal; }
+.cursor-tail { z-index: 9999; mix-blend-mode: normal; }
+
+@media (max-width: 900px) {
+  .chapter-atmosphere { position: relative; top: auto; right: auto; width: auto; margin: 5.5rem 1rem -2rem; }
+  .chapter-atmosphere svg { min-height: 6rem; }
+}
+
+@media (max-width: 600px) {
+  .chapter-atmosphere { margin: 4.5rem .8rem -1rem; padding: .8rem; }
+  .chapter-atmosphere__copy p { font-size: .76rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-transition { transition: none !important; }
+  .chapter-atmosphere circle { animation: none !important; }
+}
