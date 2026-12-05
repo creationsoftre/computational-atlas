@@ -1,56 +1,90 @@
-import { useState } from "react";
-import Hero from "./components/Hero";
-import BigOIntro from "./components/BigOIntro";
-import ComplexityComparison from "./components/ComplexityComparison";
-import ComplexityList from "./components/ComplexityList";
-import BigOGraph from "./components/BigOGraph";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import GsapEffects from "./components/GsapEffects";
-import DataStructureComplexity from "./components/DataStructureComplexity";
-import SearchSortComplexity from "./components/SearchSortComplexity";
-import SortingByStructure from "./components/SortingByStructure";
-import StructuresByLanguage from "./components/StructuresByLanguage";
-import ImplementationLab from "./components/ImplementationLab";
-import DataStructureGuide from "./components/DataStructureGuide";
-import DatabaseRelationships from "./components/DatabaseRelationships";
+import AtlasBackground from "./components/AtlasBackground";
 import Navigation from "./components/Navigation";
-import SdlcChapter from "./components/SdlcChapter";
 import TopicLanding from "./components/TopicLanding";
-import ArchitectureChapter from "./components/ArchitectureChapter";
+import ChapterAtmosphere from "./components/ChapterAtmosphere";
+import KnowledgeAtlas from "./components/KnowledgeAtlas";
+import ChapterConnections from "./components/ChapterConnections";
 import StudyReview from "./components/StudyReview";
-import GrcChapter from "./components/GrcChapter";
-import CloudChapter from "./components/CloudChapter";
-import MachineLearningChapter from "./components/MachineLearningChapter";
+import { disciplines } from "./data/atlasRegistry";
 import "./App.css";
+import "./atlas-system.css";
+import "./computational-atlas.css";
+import "./atlas-background.css";
+
+const topicOrder = disciplines.map(({ id }) => id);
+const DataStructuresChapter = lazy(() => import("./components/DataStructuresChapter"));
+const SdlcChapter = lazy(() => import("./components/SdlcChapter"));
+const ArchitectureChapter = lazy(() => import("./components/ArchitectureChapter"));
+const GrcChapter = lazy(() => import("./components/GrcChapter"));
+const CloudChapter = lazy(() => import("./components/CloudChapter"));
+const MachineLearningChapter = lazy(() => import("./components/MachineLearningChapter"));
+
+function readTopicFromLocation() {
+  const value = new URLSearchParams(window.location.search).get("topic");
+  return topicOrder.includes(value) ? value : null;
+}
 
 function App() {
-  const [topic, setTopic] = useState(null);
+  const [topic, setTopic] = useState(readTopicFromLocation);
+  const [direction, setDirection] = useState(1);
+  const [atlasOpen, setAtlasOpen] = useState(() => new URLSearchParams(window.location.search).get("atlas") === "open");
+  const reduceMotion = useReducedMotion();
 
-  if (!topic) return <TopicLanding onSelect={setTopic} />;
+  useEffect(() => {
+    document.body.dataset.topic = topic ?? "home";
+    return () => { delete document.body.dataset.topic; };
+  }, [topic]);
 
-  const selectTopic = (nextTopic) => setTopic(nextTopic);
+  useEffect(() => {
+    const syncLocation = () => setTopic(readTopicFromLocation());
+    const handleShortcut = (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setAtlasOpen((value) => !value);
+      }
+      if (event.key === "Escape") setAtlasOpen(false);
+    };
+    window.addEventListener("popstate", syncLocation);
+    window.addEventListener("keydown", handleShortcut);
+    return () => {
+      window.removeEventListener("popstate", syncLocation);
+      window.removeEventListener("keydown", handleShortcut);
+    };
+  }, []);
+
+  const selectTopic = (nextTopic, { replace = false } = {}) => {
+    const currentIndex = topic ? topicOrder.indexOf(topic) : -1;
+    const nextIndex = nextTopic ? topicOrder.indexOf(nextTopic) : -1;
+    setDirection(nextIndex >= currentIndex ? 1 : -1);
+    setTopic(nextTopic);
+    const nextUrl = nextTopic ? `${window.location.pathname}?topic=${nextTopic}` : window.location.pathname;
+    window.history[replace ? "replaceState" : "pushState"]({}, "", nextUrl);
+  };
+
+  const goToConcept = (nextTopic, anchor) => {
+    setAtlasOpen(false);
+    selectTopic(nextTopic);
+    window.setTimeout(() => document.getElementById(anchor)?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }), reduceMotion ? 0 : 650);
+  };
+
+  const pageVariants = {
+    initial: { opacity: 0, clipPath: "inset(0 0 0 8% round 0 1.5rem 1.5rem 0)", x: direction * 42, rotateY: direction * -3 },
+    animate: { opacity: 1, clipPath: "inset(0 0 0 0 round 0)", x: 0, rotateY: 0 },
+    exit: { opacity: 0, clipPath: `inset(0 ${direction > 0 ? "8%" : "0"} 0 ${direction > 0 ? "0" : "8%"} round 1.5rem)`, x: direction * -42, rotateY: direction * 3 },
+  };
 
   return (
-    <main>
+    <main className="app-shell">
       <GsapEffects />
-      <Navigation topic={topic} onHome={() => selectTopic(null)} />
-      {topic === "dsa" ? (
-        <>
-          <Hero />
-          <BigOIntro />
-          <ComplexityComparison />
-          <ComplexityList />
-          <BigOGraph />
-          <DataStructureComplexity />
-          <DataStructureGuide />
-          <StructuresByLanguage />
-          <ImplementationLab />
-          <SearchSortComplexity category="search" />
-          <SearchSortComplexity category="sort" />
-          <SortingByStructure />
-          <DatabaseRelationships />
-          <StudyReview topic="dsa" />
-        </>
-      ) : topic === "sdlc" ? <><SdlcChapter /><StudyReview topic="sdlc" /></> : topic === "architecture" ? <><ArchitectureChapter /><StudyReview topic="architecture" /></> : topic === "grc" ? <GrcChapter /> : topic === "cloud" ? <CloudChapter /> : <MachineLearningChapter />}
+      <AtlasBackground topic={topic} />
+      {topic && <Navigation topic={topic} onHome={() => selectTopic(null)} onAtlas={() => setAtlasOpen(true)} />}
+      <AnimatePresence mode="wait" initial={false} custom={direction}>
+        {!topic ? <motion.div key="home" className="page-transition page-transition--home" initial={reduceMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={reduceMotion ? undefined : { opacity: 0 }} transition={{ duration: reduceMotion ? 0 : .3 }}><TopicLanding onSelect={selectTopic} onAtlas={() => setAtlasOpen(true)} /></motion.div> : <motion.div key={topic} className={`page-transition chapter-shell chapter-shell--${topic}`} variants={reduceMotion ? undefined : pageVariants} initial={reduceMotion ? false : "initial"} animate={reduceMotion ? undefined : "animate"} exit={reduceMotion ? undefined : "exit"} transition={{ duration: reduceMotion ? 0 : .58, ease: [0.22, 1, 0.36, 1] }}><ChapterAtmosphere topic={topic} /><div className="chapter-shell__content"><ChapterConnections topic={topic} onNavigate={goToConcept} /><Suspense fallback={<div className="atlas-chapter-loading" role="status"><span className="atlas-kicker">LOADING REGION</span><strong>Assembling the mechanism…</strong></div>}>{topic === "dsa" ? <DataStructuresChapter /> : topic === "sdlc" ? <><SdlcChapter /><StudyReview topic="sdlc" /></> : topic === "architecture" ? <><ArchitectureChapter /><StudyReview topic="architecture" /></> : topic === "grc" ? <GrcChapter /> : topic === "cloud" ? <CloudChapter /> : <MachineLearningChapter />}</Suspense></div></motion.div>}
+      </AnimatePresence>
+      <KnowledgeAtlas open={atlasOpen} onClose={() => setAtlasOpen(false)} onNavigate={goToConcept} />
     </main>
   );
 }

@@ -397,7 +397,7 @@ function SdlcChapter() {
         <div className="sdlc-chapter__content">
           <p className="section-label">Unified Modeling Language</p>
           <h2>UML gives the team a shared visual language.</h2>
-          <p className="sdlc-chapter__description">UML is a standardized way to visualize software structure and behavior. Choose the diagram based on the question you need to answer—not because every project needs every diagram.</p>
+          <p className="sdlc-chapter__description">UML is a standardized way to visualize software structure and behavior. Choose the diagram based on the question you need to answer, not because every project needs every diagram.</p>
           <div className="uml-workspace"><div className="uml-picker">{umlTypes.map(([name], index) => <button className={selectedUml === index ? "active" : ""} type="button" onClick={() => setSelectedUml(index)} key={name}><span>{String(index + 1).padStart(2, "0")}</span><strong>{name}</strong></button>)}</div><div className="uml-panel"><UmlDiagram type={umlTypes[selectedUml][0]} /><div><h3>{umlTypes[selectedUml][0]} diagram</h3><p>{umlTypes[selectedUml][1]}</p><strong>Usage:</strong> <span>{umlTypes[selectedUml][2]}</span></div></div></div>
         </div>
       </AnimatedSection>
@@ -453,7 +453,7 @@ function SdlcChapter() {
         <div className="sdlc-chapter__content">
           <p className="section-label">Product decision-making</p>
           <h2>Prioritize what creates the most value next.</h2>
-          <p className="sdlc-chapter__description">A prioritization framework gives a team consistent criteria for ranking ideas against customer value, business goals, effort, risk, and timing. The framework should make the decision clearer—not pretend that estimates are perfectly objective.</p>
+          <p className="sdlc-chapter__description">A prioritization framework gives a team consistent criteria for ranking ideas against customer value, business goals, effort, risk, and timing. The framework should make the decision clearer, not pretend that estimates are perfectly objective.</p>
           <div className="prioritization-picker" role="tablist" aria-label="Prioritization frameworks">{prioritizationFrameworks.map((framework, index) => <button className={selectedFramework === index ? "active" : ""} type="button" role="tab" aria-selected={selectedFramework === index} onClick={() => setSelectedFramework(index)} key={framework.name}><span>{String(index + 1).padStart(2, "0")}</span><strong>{framework.name}</strong></button>)}</div>
           <div className="prioritization-card" role="tabpanel"><div><span className="use-case-card__eyebrow">Framework / {prioritizationFrameworks[selectedFramework].bestFor}</span><h3>{prioritizationFrameworks[selectedFramework].name}</h3><p>{prioritizationFrameworks[selectedFramework].focus}</p><code>{prioritizationFrameworks[selectedFramework].formula}</code></div><div><strong>Example in practice</strong><p>{prioritizationFrameworks[selectedFramework].example}</p><strong>Watch for</strong><p>Scores support discussion; they do not replace product judgment, stakeholder alignment, or a review of new information.</p></div></div>
           <div className="prioritization-process"><span>Identify work</span><i>→</i><span>Define criteria</span><i>→</i><span>Score or map</span><i>→</i><span>Rank and revisit</span></div>

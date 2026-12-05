@@ -985,15 +985,6 @@ input[type="range"] { width: 100%; accent-color: var(--grc-violet); } .grc-risk-
   will-change: transform, opacity;
 }
 
-@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  body,
-  a,
-  button,
-  input {
-    cursor: none;
-  }
-}
-
 @media (pointer: coarse), (prefers-reduced-motion: reduce) {
   .custom-cursor,
   .cursor-tail {

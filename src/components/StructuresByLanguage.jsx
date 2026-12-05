@@ -73,7 +73,7 @@ function StructuresByLanguage() {
 
         <p className="language-structures__note">
           <strong>* Amortized.</strong> Memory ratings compare container
-          overhead—not the stored values—and vary by runtime and implementation.
+          overhead, not the stored values, and vary by runtime and implementation.
           Average hash-table times assume a healthy hash distribution.
         </p>
       </div>

@@ -37,7 +37,7 @@ function DatabaseRelationships() {
 
       <AnimatedSection className="database-chapter__section">
         <div className="database-chapter__content">
-          <p className="section-label">01 — Structure explorer</p>
+          <p className="section-label">01 / Structure explorer</p>
           <h2>Same data. Different superpowers.</h2>
           <p className="database-chapter__description">Choose a structure to see how its shape becomes a database capability.</p>
           <div className="database-tabs" role="tablist" aria-label="Data structures">
@@ -56,7 +56,7 @@ function DatabaseRelationships() {
 
       <AnimatedSection className="database-chapter__section database-chapter__section--index">
         <div className="database-chapter__content">
-          <p className="section-label">02 — Index lab</p>
+          <p className="section-label">02 / Index lab</p>
           <h2>Don’t scan every row. Build a shortcut.</h2>
           <p className="database-chapter__description">Like the index in a book, a database index points toward the right data. Pick a query and see the best shortcut.</p>
           <div className="index-lab">
@@ -69,20 +69,20 @@ function DatabaseRelationships() {
 
       <AnimatedSection className="database-chapter__section">
         <div className="database-chapter__content">
-          <p className="section-label">03 — Beyond indexing</p><h2>Structures that keep systems moving.</h2><p className="database-chapter__description">At scale, databases also need to absorb writes, avoid wasted reads, spread traffic, and repair replicas.</p>
+          <p className="section-label">03 / Beyond indexing</p><h2>Structures that keep systems moving.</h2><p className="database-chapter__description">At scale, databases also need to absorb writes, avoid wasted reads, spread traffic, and repair replicas.</p>
           <div className="support-tabs">{supportStructures.map((item) => <button className={support.name === item.name ? "active" : ""} onClick={() => setSupport(item)} key={item.name}><small>{item.tag}</small>{item.name}</button>)}</div>
-          <AnimatePresence mode="wait"><motion.div className="support-panel" key={support.name} initial={{ opacity: 0, scale: 0.985 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}><div><span>Primary job</span><h3>{support.purpose}</h3><p>{support.summary}</p><small>Used in {support.uses}.</small></div><div className="support-panel__lists"><div><span>Strengths</span>{support.pros.map(item => <p key={item}>+ {item}</p>)}</div><div><span>Tradeoffs</span>{support.cons.map(item => <p key={item}>— {item}</p>)}</div></div></motion.div></AnimatePresence>
+          <AnimatePresence mode="wait"><motion.div className="support-panel" key={support.name} initial={{ opacity: 0, scale: 0.985 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}><div><span>Primary job</span><h3>{support.purpose}</h3><p>{support.summary}</p><small>Used in {support.uses}.</small></div><div className="support-panel__lists"><div><span>Strengths</span>{support.pros.map(item => <p key={item}>+ {item}</p>)}</div><div><span>Tradeoffs</span>{support.cons.map(item => <p key={item}>- {item}</p>)}</div></div></motion.div></AnimatePresence>
         </div>
       </AnimatedSection>
 
       <AnimatedSection className="database-chapter__section database-chapter__section--choose">
         <div className="database-chapter__content">
-          <p className="section-label">04 — Database chooser</p><h2>Start with the workload.</h2><p className="database-chapter__description">No database is best for every application. Choose the requirement that matters most.</p>
+          <p className="section-label">04 / Database chooser</p><h2>Start with the workload.</h2><p className="database-chapter__description">No database is best for every application. Choose the requirement that matters most.</p>
           <div className="database-chooser">
             <div className="database-chooser__rail">{databases.map(item => <button className={database.name === item.name ? "active" : ""} onClick={() => setDatabase(item)} key={item.name}><span>{item.signal}</span><strong>{item.name}</strong><small>{item.type}</small></button>)}</div>
             <AnimatePresence mode="wait"><motion.article className="database-card" data-gsap-card key={database.name} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}><span>{database.type}</span><h3>{database.name}</h3><p>{database.description}</p><code>{database.example}</code><div className="database-card__strengths">{database.strengths.map(item => <i key={item}>{item}</i>)}</div><div className="database-card__structures"><span>Best-fit data structures</span>{database.structures.map((item, index) => <motion.div initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: .12 + index * .08 }} key={item.name}><strong>{item.name}</strong><p>{item.reason}</p></motion.div>)}</div><p><strong>Best for:</strong> {database.uses}.</p>{database.caveat && <small>{database.caveat}</small>}</motion.article></AnimatePresence>
           </div>
-          <div className="database-checklist"><span>Before you choose, ask:</span>{["How is the data structured?", "How will it be searched?", "How often does it change?", "How much traffic is expected?", "Must it survive server failures?", "Consistency or availability—which matters more?"].map(item => <p key={item}>{item}</p>)}</div>
+          <div className="database-checklist"><span>Before you choose, ask:</span>{["How is the data structured?", "How will it be searched?", "How often does it change?", "How much traffic is expected?", "Must it survive server failures?", "Which matters more, consistency or availability?"].map(item => <p key={item}>{item}</p>)}</div>
         </div>
       </AnimatedSection>
     </div>

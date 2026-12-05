@@ -324,7 +324,7 @@ function BigOGraph() {
                 y={chart.height - 15}
                 textAnchor="middle"
               >
-                Input size — n
+                Input size: n
               </text>
 
               <text

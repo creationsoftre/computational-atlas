@@ -1,0 +1,94 @@
+/* Persistent computational atmosphere. The page layers stay readable above it. */
+.app-shell { isolation: isolate; }
+.page-transition { z-index: 1; }
+.atlas-home, .chapter-shell { background: transparent; }
+
+.atlas-background {
+  --atlas-bg-accent: var(--atlas-orange);
+  --atlas-bg-secondary: var(--atlas-computation);
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  background: #090d12;
+  pointer-events: none;
+  contain: layout paint style;
+}
+
+.atlas-background__wash,
+.atlas-background__crt,
+.atlas-background__grain,
+.atlas-background__halo,
+.atlas-background__edge,
+.atlas-background__figure { position: absolute; pointer-events: none; }
+
+.atlas-background__wash { z-index: 0; inset: 0; background: radial-gradient(circle at 50% 42%, rgba(20, 31, 38, .3), transparent 62%), linear-gradient(115deg, rgba(6, 10, 14, .96), rgba(10, 16, 22, .86) 45%, rgba(6, 11, 15, .97)); }
+.atlas-background__halo { z-index: 1; width: 58vw; height: 58vw; border-radius: 50%; filter: blur(60px); opacity: .11; mix-blend-mode: screen; will-change: transform; }
+.atlas-background__halo--far { top: -28vw; left: -18vw; background: var(--atlas-bg-secondary); }
+.atlas-background__halo--near { right: -24vw; bottom: -36vw; background: var(--atlas-bg-accent); opacity: .09; }
+.atlas-background__crt { z-index: 4; inset: 0; opacity: .17; background: repeating-linear-gradient(180deg, rgba(255,255,255,.042) 0, rgba(255,255,255,.042) 1px, transparent 1px, transparent 4px); mix-blend-mode: screen; }
+.atlas-background__grain { z-index: 5; inset: -20%; opacity: .065; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='.52'/%3E%3C/svg%3E"); mix-blend-mode: screen; transform: rotate(2deg); }
+
+.atlas-background__figure { z-index: 2; inset: -4%; opacity: .92; will-change: transform; }
+.atlas-background__figure--far { opacity: .78; }
+.atlas-background__figure svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.atlas-background__geometry { transform-box: fill-box; transform-origin: center; }
+.atlas-background__grid { fill: none; stroke: rgba(129, 165, 179, .2); stroke-width: 1; opacity: .27; vector-effect: non-scaling-stroke; }
+.atlas-background__grid path, .atlas-background__grid rect, .atlas-background__grid circle { vector-effect: non-scaling-stroke; }
+.atlas-background__grid--memory { stroke: color-mix(in srgb, var(--atlas-bg-accent) 48%, #6a7e8a); opacity: .3; }
+.atlas-background__grid--trace { stroke: color-mix(in srgb, var(--atlas-bg-secondary) 50%, #6a7e8a); opacity: .25; }
+.atlas-background__grid--layers, .atlas-background__grid--trust { stroke: color-mix(in srgb, var(--atlas-bg-accent) 42%, #6a7e8a); opacity: .3; }
+.atlas-background__grid--network, .atlas-background__grid--distributed { stroke: color-mix(in srgb, var(--atlas-bg-secondary) 52%, #6a7e8a); opacity: .25; }
+.atlas-background__grid--storage { stroke: color-mix(in srgb, var(--atlas-bg-accent) 40%, #6a7e8a); opacity: .31; }
+.atlas-background__grid--matrix { stroke: color-mix(in srgb, var(--atlas-bg-accent) 48%, #6a7e8a); opacity: .25; }
+
+.atlas-background__traces path { fill: none; stroke: color-mix(in srgb, var(--atlas-bg-secondary) 72%, white); stroke-width: 1.2; stroke-linecap: square; opacity: .28; vector-effect: non-scaling-stroke; }
+.atlas-background__traces path:nth-child(3n + 1) { stroke: var(--atlas-bg-accent); opacity: .34; }
+.atlas-background__traces path:nth-child(3n + 2) { stroke: var(--atlas-bg-secondary); }
+.atlas-background__nodes > g { opacity: .62; }
+.atlas-background__nodes circle:first-child { fill: #0b1117; stroke: var(--atlas-bg-accent); stroke-width: 1.4; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 7px color-mix(in srgb, var(--atlas-bg-accent) 50%, transparent)); }
+.atlas-background__nodes > g:nth-child(3n + 2) circle:first-child { stroke: var(--atlas-bg-secondary); filter: drop-shadow(0 0 7px color-mix(in srgb, var(--atlas-bg-secondary) 50%, transparent)); }
+.atlas-background__node-core { fill: var(--atlas-bg-accent); }
+.atlas-background__nodes > g:nth-child(3n + 2) .atlas-background__node-core { fill: var(--atlas-bg-secondary); }
+.atlas-background__signal { opacity: .95; filter: drop-shadow(0 0 8px currentColor); vector-effect: non-scaling-stroke; }
+.atlas-background__signal--orange { fill: var(--atlas-bg-accent); color: var(--atlas-bg-accent); }
+.atlas-background__signal--teal { fill: var(--atlas-bg-secondary); color: var(--atlas-bg-secondary); }
+
+.atlas-background__edge { z-index: 3; top: 0; bottom: 0; width: 1px; opacity: .42; background: linear-gradient(transparent, var(--atlas-bg-secondary) 38%, transparent 72%); }
+.atlas-background__edge--left { left: clamp(1rem, 6vw, 8rem); }
+.atlas-background__edge--right { right: clamp(1rem, 8vw, 10rem); background: linear-gradient(transparent, var(--atlas-bg-accent) 38%, transparent 72%); }
+
+.atlas-background__toggle { position: fixed; z-index: 6; left: clamp(1rem, 3vw, 2.2rem); bottom: clamp(1rem, 3vw, 2rem); display: inline-flex; padding: .6rem .7rem; border: 1px solid rgba(156,168,181,.26); background: rgba(9, 13, 18, .74); color: var(--atlas-muted); font: .63rem Consolas, monospace; letter-spacing: .08em; pointer-events: auto; cursor: pointer; gap: .5rem; align-items: center; backdrop-filter: blur(14px); transition: border-color .2s ease, color .2s ease, background .2s ease; }
+.atlas-background__toggle:hover, .atlas-background__toggle:focus-visible { border-color: var(--atlas-bg-accent); color: var(--atlas-ink); outline: none; }
+.atlas-background__toggle:disabled { cursor: not-allowed; opacity: .7; }
+.atlas-background__toggle-dot { width: .42rem; height: .42rem; border-radius: 50%; background: var(--atlas-bg-accent); box-shadow: 0 0 10px var(--atlas-bg-accent); }
+.atlas-background[data-motion="off"] .atlas-background__toggle-dot { background: var(--atlas-muted); box-shadow: none; }
+
+.atlas-background[data-motion="off"] .atlas-background__halo,
+.atlas-background[data-motion="off"] .atlas-background__crt,
+.atlas-background[data-motion="off"] .atlas-background__grain,
+.atlas-background[data-motion="off"] .atlas-background__traces path,
+.atlas-background[data-hidden="true"] .atlas-background__halo,
+.atlas-background[data-hidden="true"] .atlas-background__crt,
+.atlas-background[data-hidden="true"] .atlas-background__grain,
+.atlas-background[data-hidden="true"] .atlas-background__traces path { animation-play-state: paused !important; }
+.atlas-background[data-motion="off"] .atlas-background__figure { opacity: .62; }
+
+@media (max-width: 900px) {
+  .atlas-background__figure { inset: -14%; opacity: .72; }
+  .atlas-background__halo { width: 90vw; height: 90vw; filter: blur(45px); }
+  .atlas-background__edge--right { right: 1rem; }
+}
+
+@media (max-width: 600px) {
+  .atlas-background__crt { opacity: .11; }
+  .atlas-background__grain { opacity: .045; }
+  .atlas-background__figure { inset: -24%; opacity: .55; }
+  .atlas-background__toggle { font-size: .58rem; }
+  .atlas-background__edge { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas-background__halo, .atlas-background__crt, .atlas-background__grain, .atlas-background__figure { animation: none !important; transition: none !important; }
+  .atlas-background__toggle { cursor: not-allowed; }
+}

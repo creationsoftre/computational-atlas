@@ -1,4 +1,4 @@
-# Computing Field Guide
+# Computational Atlas
 
 I built this project to make a few computer science topics easier to explore without jumping between textbooks, documentation, and scattered code examples. It is meant to work as both a learning guide for someone seeing these ideas for the first time and a quick reference for someone who just needs a reminder.
 
@@ -27,8 +27,8 @@ I wanted one place where the visual explanation and the actual code could sit to
 You will need a current version of Node.js and npm.
 
 ```bash
-git clone https://github.com/creationsoftre/computing-field-guide.git
-cd computing-field-guide
+git clone https://github.com/creationsoftre/computational-atlas.git
+cd "COMPUTATIONAL ATLAS"
 npm install
 npm run dev
 ```
@@ -51,6 +51,30 @@ npm run lint     # Check the source files with ESLint
 - Motion
 - GSAP
 - CSS
+
+## Computational Atlas architecture
+
+The shared experience is organized around a small set of systems rather than a second site shell around each chapter:
+
+- `src/data/atlasRegistry.js` is the typed, local relationship registry. Each concept points to a real discipline and chapter anchor; the Knowledge Atlas filters and navigates from this data.
+- `src/components/KnowledgeAtlas.jsx` provides the SVG relationship map, search, discipline filters, contextual previews, and the mobile list equivalent.
+- `src/components/AtlasScrollScene.jsx` is the reusable GSAP ScrollTrigger figure used for the homepage's input → memory → decision trace. It cleans up its timeline and respects reduced motion.
+- `src/components/ChapterConnections.jsx` places contextual concept links at the start of every discipline so exploration is not limited to an article footer.
+- `src/computational-atlas.css` contains the Computational Atlas visual grammar: graphite canvas, technical surfaces, semantic discipline colors, editorial index rows, diagram primitives, and responsive/reduced-motion rules.
+
+Discipline modules are lazy-loaded in `src/App.jsx`. The initial atlas entry stays small, while the larger interactive chapters load only when opened. Topic URLs use `?topic=<id>` so browser history and deep links remain usable on GitHub Pages.
+
+The local validation loop is:
+
+```bash
+npm run lint
+npm run build
+npm run dev
+```
+
+The production build is static Vite output and uses the `/computational-atlas/` base path used by GitHub Pages.
+
+Rendered validation evidence is kept in `validation-output/`: `before-live-site.png` from the supplied live URL, plus the desktop and mobile atlas entry, DSA and cloud chapter entries, and open Knowledge Atlas drawer from the local build.
 
 ## A note about the code examples
 
