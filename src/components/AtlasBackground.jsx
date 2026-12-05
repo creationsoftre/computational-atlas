@@ -473,7 +473,7 @@ function AtlasBackground({ topic }) {
       <div className="atlas-background__crt" aria-hidden="true" />
       <div className="atlas-background__grain" aria-hidden="true" />
       <motion.div className="atlas-background__figure atlas-background__figure--far" style={{ x: farX, y: farY }} aria-hidden="true">
-        <svg viewBox="0 0 1600 1000" preserveAspectRatio="none">
+        <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
           <defs>
             <filter id="atlas-background-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
           </defs>
