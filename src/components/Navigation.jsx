@@ -119,8 +119,11 @@ const mlLinks = [
   { id: "ml-data", label: "Data flow", icon: "06" },
   { id: "ml-preprocessing", label: "Preprocessing", icon: "07" },
   { id: "ml-models", label: "Models + metrics", icon: "08" },
-  { id: "ml-responsible", label: "Responsible use", icon: "09" },
-  { id: "ml-glossary", label: "Glossary", icon: "10" },
+  { id: "ml-case-studies", label: "Industry alignment", icon: "09" },
+  { id: "ml-validation", label: "Validation", icon: "10" },
+  { id: "ml-communication", label: "Communication", icon: "11" },
+  { id: "ml-responsible", label: "Responsible use", icon: "12" },
+  { id: "ml-glossary", label: "Glossary", icon: "13" },
 ];
 
 const menuVariants = {
