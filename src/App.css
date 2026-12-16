@@ -535,15 +535,9 @@ input[type="range"] { width: 100%; accent-color: var(--grc-violet); } .grc-risk-
 .ml-validation-grid button { display: flex; min-height: 58px; padding: .8rem; border: 1px solid #4b3d4d; background: #211c25; color: #c3bac5; text-align: left; gap: .65rem; align-items: center; cursor: pointer; }
 .ml-validation-grid button:hover, .ml-validation-grid button.active { border-color: var(--ml-pink); background: rgba(240,155,201,.09); color: white; }
 .ml-validation-grid button span { color: var(--ml-pink); font-size: 1.1rem; }
-.ml-source-index { margin-top: 3rem; border: 1px solid #493c4b; background: #1e1921; }
-.ml-source-index summary { padding: 1rem; color: var(--ml-pink); cursor: pointer; }
-.ml-source-index > div { display: grid; grid-template-columns: repeat(2, 1fr); padding: 0 1rem 1rem; gap: .8rem; }
-.ml-source-index article { padding: .9rem; border-top: 1px solid #493c4b; }
-.ml-source-index strong { color: #eee4ec; font: .72rem Consolas, monospace; }
-.ml-source-index ul { margin: .6rem 0 0; padding-left: 1.15rem; color: #bdb4c1; line-height: 1.5; }
 @media (max-width: 850px) { .ml-hero__content, .ml-module-heading, .ml-grid { grid-template-columns: 1fr; } .ml-orbit { width: min(72vw, 340px); } .ml-map-grid, .ml-mode-grid, .ml-learning-flow { grid-template-columns: 1fr 1fr; } .ml-learning-flow > i { display: none; } }
 @media (max-width: 1100px) { .ml-course-map { grid-template-columns: repeat(3, 1fr); } .ml-algorithm-grid { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 600px) { .ml-hero, .ml-section { padding: 6rem 1.25rem; } .ml-hero h1 { font-size: clamp(3.5rem, 18vw, 6rem); } .ml-map-grid, .ml-mode-grid, .ml-model-table, .ml-risk-grid, .ml-glossary, .ml-sources, .ml-process, .ml-checks, .ml-choice-grid, .ml-recommendation, .ml-learning-flow, .ml-course-map, .ml-platform-grid, .ml-feature-grid, .ml-visualization-grid, .ml-validation-grid, .ml-source-index > div, .ml-algorithm-grid { grid-template-columns: 1fr; } .ml-score { align-items: start; flex-direction: column; } .ml-stat { border-right: 0; } .ml-confusion { grid-template-columns: 1fr 1fr; } .ml-confusion div:nth-child(2) { border-right: 0; } .ml-confusion div:nth-child(-n + 2) { border-bottom: 1px solid #4c3e4d; } .ml-bars div { grid-template-columns: 1fr 45px; } .ml-bars i { grid-column: 1 / -1; grid-row: 2; } }
+@media (max-width: 600px) { .ml-hero, .ml-section { padding: 6rem 1.25rem; } .ml-hero h1 { font-size: clamp(3.5rem, 18vw, 6rem); } .ml-map-grid, .ml-mode-grid, .ml-model-table, .ml-risk-grid, .ml-glossary, .ml-sources, .ml-process, .ml-checks, .ml-choice-grid, .ml-recommendation, .ml-learning-flow, .ml-course-map, .ml-platform-grid, .ml-feature-grid, .ml-visualization-grid, .ml-validation-grid, .ml-algorithm-grid { grid-template-columns: 1fr; } .ml-score { align-items: start; flex-direction: column; } .ml-stat { border-right: 0; } .ml-confusion { grid-template-columns: 1fr 1fr; } .ml-confusion div:nth-child(2) { border-right: 0; } .ml-confusion div:nth-child(-n + 2) { border-bottom: 1px solid #4c3e4d; } .ml-bars div { grid-template-columns: 1fr 45px; } .ml-bars i { grid-column: 1 / -1; grid-row: 2; } }
 @media (prefers-reduced-motion: reduce) { .ml-module-grid a, .ml-map-grid > div, .ml-mode-grid > div, .ml-model-table > div { transition: none; } .ml-orbit { animation: none; } }
 
 /* Computational atlas homepage */

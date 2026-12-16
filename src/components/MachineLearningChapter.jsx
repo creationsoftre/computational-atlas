@@ -1,170 +1,110 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
+import { EvaluationLab, KMeansLab, NeuralNetworkLab, PipelineLab, RegressionLab } from "./MachineLearningLabs";
+import "../machine-learning-engineering.css";
 
-const learningModes = [
-  ["Supervised", "Learn from labeled examples", "Classification and regression"],
-  ["Unsupervised", "Find structure without labels", "Clustering, anomaly detection, and PCA"],
-  ["Semi-supervised", "Combine a small labeled set with more unlabeled data", "When labeling is expensive"],
-  ["Reinforcement", "Learn from actions, feedback, and rewards", "Sequential decisions and control"],
+const learningLoop = [
+  ["01", "Frame", "What decision should this system improve?", "ml-overview"],
+  ["02", "Prepare", "What does each row mean, and can the model see it?", "ml-prepare"],
+  ["03", "Fit", "Which model can learn the signal with acceptable cost?", "ml-fit"],
+  ["04", "Evaluate", "Does it generalize, and what happens when it is wrong?", "ml-evaluate"],
+  ["05", "Operate", "How will we monitor, update, and roll it back?", "ml-responsible"],
 ];
 
-const metrics = [
-  ["Accuracy", "Correct predictions divided by all predictions", "Balanced classes with similar error costs"],
-  ["Precision", "Of predicted positives, the share that are truly positive", "False positives are expensive"],
-  ["Recall", "Of actual positives, the share the model finds", "Missed positives are expensive"],
-  ["F1 score", "The harmonic mean of precision and recall", "Imbalanced classes and balanced error costs"],
-  ["ROC / AUC", "How well scores separate classes across thresholds", "Comparing ranking performance"],
-  ["RMSE", "The typical size of regression error in target units", "Penalizing larger numerical errors"],
-  ["Silhouette", "How well each point fits its assigned cluster", "Comparing clustering structure"],
+const algorithmCards = [
+  ["Linear regression", "Predict a number", "Start with an explainable line. Fit parameters by reducing error."],
+  ["Logistic regression", "Predict a class", "Turn a weighted sum into a probability, then choose a threshold."],
+  ["K-means", "Find groups", "Assign points to the nearest center, then move centers to the mean."],
+  ["Neural network", "Learn representations", "Compose weighted sums and nonlinear activations into layers."],
 ];
 
-const algorithmFamilies = [
-  ["Linear regression", "Regression", "Continuous numeric target", "A transparent baseline for approximately linear relationships. Watch for outliers, scale, and multicollinearity."],
-  ["Logistic regression", "Classification", "Binary or categorical target", "Models class probabilities with a sigmoid or related link. Useful when a clear, explainable baseline matters."],
-  ["Decision trees", "Classification / regression", "Numeric or categorical features", "Readable threshold-based rules. Prune or constrain depth to reduce overfitting."],
-  ["Random forest", "Classification / regression", "Structured data with many features", "Combines many trees to improve generalization and estimate feature importance."],
-  ["Support vector machine", "Classification", "High-dimensional data", "Finds a separating hyperplane with a large margin; kernels can model nonlinear boundaries."],
-  ["Boosting", "Classification / regression", "Structured prediction problems", "Sequentially improves weak learners by emphasizing previous errors; examples include AdaBoost and XGBoost."],
-  ["Neural networks", "Complex prediction", "Large, rich, or unstructured data", "Layered weighted representations for images, text, audio, and other high-dimensional patterns."],
-  ["K-means", "Clustering", "Unlabeled numeric features", "Partitions examples into k groups by similarity; scale features and evaluate the chosen k."],
-  ["PCA", "Dimensionality reduction", "Many correlated numeric features", "Projects data into components that retain important variance and can reduce noise or compute."],
-  ["Association rules", "Pattern mining", "Transactions or event sets", "Finds co-occurring items or events, such as products purchased together."],
-  ["Time-series models", "Forecasting", "Ordered observations over time", "Capture trend, seasonality, cycles, and temporal dependencies; LSTMs are one neural approach."],
-  ["DBSCAN / hierarchical", "Clustering", "Unlabeled data with shape or density", "Finds groups without requiring the same assumptions as k-means; useful for anomalies and irregular clusters."],
+const checks = [
+  { question: "What does unsupervised learning start without?", answers: ["Features", "Labels", "A dataset"], correct: 1, explanation: "It finds structure in examples without a known target label." },
+  { question: "Which model is a direct baseline for a continuous target?", answers: ["Linear regression", "K-means", "A confusion matrix"], correct: 0, explanation: "Regression models predict numeric outcomes such as price or demand." },
+  { question: "Why use an activation function?", answers: ["To store the dataset", "To add nonlinearity", "To split the test set"], correct: 1, explanation: "Without nonlinear activations, stacked layers collapse into one linear function." },
 ];
 
-const courseSections = [
-  { number: "01", title: "Challenges and opportunities", summary: "Frame the AI, ML, generative AI, systems, data, and business context before choosing a model.", sources: ["Overview", "Challenges", "Machine Learning Libraries and Frameworks", "Off the Shelf Tools", "Steps in a Machine Learning Project", "Data Considerations", "Preprocessing Techniques", "Common Challenges in Machine Learning"] },
-  { number: "02", title: "Models and algorithms", summary: "Connect learning goals and target types to algorithms, performance metrics, and a repeatable selection process.", sources: ["Supervised Versus Unsupervised Learning", "Model Learning Goals Part 1", "Model Learning Goals Part 2", "Fundamental Performance Metrics", "ML Model Selection Based on Target Data Type", "Algorithm Types", "Algorithms—Best Practices", "Algorithm and Problem Type Alignment"] },
-  { number: "03", title: "Applying a model", summary: "Construct, integrate, curate, and inspect data before applying classification, regression, clustering, or reduction.", sources: ["Identifying the Machine Learning Model Type Based on Data Characteristics", "Aligning Machine Learning Model Types with Real-World Scenarios", "Data Characteristics and Machine Learning Algorithms", "Key Data Features", "Constructing and Organizing Data", "Data Integration", "Data Issues", "Data Preparation Techniques", "Introduction to Clusters and Categories", "Applying ML Algorithms", "Model Selection and Identification", "Selecting Predictive Data Features"] },
-  { number: "04", title: "Communicating findings", summary: "Validate outputs, interpret errors, select honest visualizations, and translate results into recommendations.", sources: ["Strategies for Sharing Recommendations with Stakeholders", "Interpreting Results", "Validating Findings", "Reporting to Stakeholders", "Data Visualization Techniques"] },
-  { number: "05", title: "Data-driven decisions", summary: "Use evidence, domain knowledge, governance, and responsible practice to turn a model into a useful business solution.", sources: ["Driven Decision-Making"] },
-];
-
-const dataIssues = [
-  ["Missing values", "Profile why values are missing, then remove, impute, or use a model that can handle them. Time-series data may need forward or backward filling."],
-  ["Outliers", "Check whether extreme values are errors or rare but valid events. Remove, transform, or use robust methods only with a documented reason."],
-  ["Inconsistency", "Standardize names, formats, units, scales, and schemas before merging sources."],
-  ["Bias", "Inspect representation and outcomes across groups; rebalance, use fairness-aware methods, and monitor predictions."],
-  ["Scale", "Use efficient storage, parallel processing, cloud resources, sampling, or dimensionality reduction as data grows."],
-  ["Leakage", "Keep information from validation, test, or the future out of training transformations and feature construction."],
-];
-
-const featureMethods = [
-  ["Domain filtering", "Start with variables that plausibly represent the mechanism behind the outcome."],
-  ["Correlation and screening", "Use relationships, distributions, and plots to identify signal, redundancy, and multicollinearity."],
-  ["Random forest importance", "Estimate how much predictive performance changes when a feature is permuted."],
-  ["Boruta", "Compare real features with randomized shadow features to identify useful variables."],
-  ["Recursive feature elimination", "Train, remove weaker variables, and repeat until a useful subset remains."],
-  ["Feature engineering", "Aggregate, encode, transform, tokenize, or derive variables that better represent the problem."],
-];
-
-const caseStudies = [
-  ["Banking / fraud", "Labeled transactions", "Random forest classifier", "Supervised classification can detect fraud while feature importance helps risk analysts understand indicators. The course case reports an 89% detection rate and 40% fewer false positives."],
-  ["Industrial maintenance", "Sensor sequences: temperature, vibration, load", "LSTM time-series model", "A recurrent model can capture temporal dependencies and forecast failures before downtime occurs. The case reports a 30% reduction in unplanned downtime."],
-  ["Education / personalization", "Engagement, quiz scores, content preferences without labels", "K-means clustering", "Unsupervised profiles can group learners by behavior and support adaptive paths. The case reports a 25% increase in completion rates."],
-  ["Legal document review", "Contracts and legal language", "Transformer NLP model such as BERT", "Context-aware language representations can extract clauses, flag risky or missing terms, and compare documents with standard templates."],
-];
-
-const visualizations = [
-  ["Bar chart", "Compare categories, segments, or model scores."],
-  ["Line chart", "Show trends, seasonality, training progress, or production performance over time."],
-  ["Histogram / box plot", "Inspect distribution, skew, spread, and outliers."],
-  ["Scatterplot", "Explore relationships, clusters, nonlinear patterns, and outliers."],
-  ["Heat map", "Show correlations, feature importance, or a matrix of values."],
-  ["Confusion matrix", "See true and false positives and negatives instead of hiding them in one score."],
-  ["ROC / precision-recall curve", "Show threshold trade-offs for classification."],
-  ["Residual / predicted-vs-actual plot", "Diagnose regression error and systematic failure."],
-];
-
-function ModuleHeading({ number, title, description }) { return <header className="ml-module-heading"><div><p className="ml-kicker">MODULE {number}</p><h2>{title}</h2></div><p>{description}</p></header>; }
-function Stat({ label, value }) { return <div className="ml-stat"><span>{label}</span><strong>{value}</strong></div>; }
-
-function ModelPicker() {
-  const [mode, setMode] = useState(0); const [target, setTarget] = useState("category");
-  const recommendations = {
-    category: { models: "Logistic regression · decision tree · random forest · SVM", metric: "Precision, recall, F1, ROC/AUC", reason: "Use when the target is a binary or multiclass label." },
-    number: { models: "Linear regression · random forest · boosting · neural network", metric: "RMSE, MAE, R²", reason: "Use when the target is a continuous numerical value." },
-    groups: { models: "K-means · hierarchical clustering · DBSCAN · PCA", metric: "Silhouette score, Davies–Bouldin index", reason: "Use when there is no target label and the goal is to discover structure." },
-  };
-  const result = recommendations[target];
-  return <div className="ml-lab"><div className="ml-lab__intro"><span className="ml-kicker">MODEL SELECTION LAB</span><h3>Match the model to the question</h3><p>Start with the learning goal and target data type. Then compare evidence, interpretability, data volume, compute, and operational cost.</p></div><div className="ml-choice-grid"><label>Learning mode<select value={mode} onChange={(e) => setMode(Number(e.target.value))}>{learningModes.map(([name], index) => <option value={index} key={name}>{name}</option>)}</select></label><label>Target type<select value={target} onChange={(e) => setTarget(e.target.value)}><option value="category">Categorical label</option><option value="number">Continuous number</option><option value="groups">No target / groups</option></select></label></div><div className="ml-recommendation"><div><strong>{learningModes[mode][0]}</strong><span>{learningModes[mode][1]}</span><small>{learningModes[mode][2]}</small></div><div><strong>Compare these first</strong><span>{result.models}</span><small>{result.metric}</small></div></div><p className="ml-note">{result.reason} A recommendation is a starting point: hold out test data, compare an appropriate metric, inspect errors, and check whether the model works for the people and conditions it will serve.</p></div>;
+function SectionHeader({ number, eyebrow, title, description }) {
+  return (
+    <header className="ml-engineering__section-head">
+      <p className="section-label">{number} / {eyebrow}</p>
+      <div><h2>{title}</h2><p>{description}</p></div>
+    </header>
+  );
 }
 
-function MetricLab() {
-  const [selected, setSelected] = useState("Precision"); const metric = metrics.find(([name]) => name === selected);
-  return <div className="ml-lab"><div className="ml-lab__intro"><span className="ml-kicker">EVALUATION LAB</span><h3>Choose the question before the metric</h3><p>Metrics answer different questions. The right choice depends on class balance, error costs, thresholds, and the decision the model supports.</p></div><div className="ml-pills">{metrics.map(([name]) => <button type="button" className={name === selected ? "active" : ""} onClick={() => setSelected(name)} key={name}>{name}</button>)}</div><div className="ml-metric-focus"><strong>{metric[0]}</strong><span>{metric[1]}</span><small>Useful when: {metric[2]}</small></div></div>;
-}
+function QuickCheck() {
+  const [question, setQuestion] = useState(0);
+  const [answer, setAnswer] = useState(null);
+  const current = checks[question];
+  const choose = (index) => setAnswer(index);
 
-function DataPrepLab() {
-  const [steps, setSteps] = useState([]); const all = ["Profile", "Clean", "Integrate", "Select features", "Split", "Validate"];
-  const toggle = (item) => setSteps((items) => items.includes(item) ? items.filter((value) => value !== item) : [...items, item]);
-  return <div className="ml-lab"><div className="ml-lab__intro"><span className="ml-kicker">DATA PIPELINE LAB</span><h3>Make the training data trustworthy</h3><p>Choose the practices you would require before training. Data preparation is part of the model, not a one-time cleanup before the “real” work.</p></div><div className="ml-checks">{all.map((item) => <button type="button" className={steps.includes(item) ? "active" : ""} aria-pressed={steps.includes(item)} onClick={() => toggle(item)} key={item}><span className="ml-checks__mark">{steps.includes(item) ? "✓" : "+"}</span><strong>{item}</strong><small>{item === "Profile" ? "Types, ranges, distributions, provenance" : item === "Clean" ? "Missingness, duplicates, outliers" : item === "Integrate" ? "Schemas, keys, formats, sources" : item === "Select features" ? "Signal, relevance, leakage" : item === "Split" ? "Train / validation / test" : "Bias, drift, and generalization"}</small></button>)}</div><div className="ml-score"><Stat label="Pipeline coverage" value={`${steps.length}/${all.length}`} /><span>{steps.length === all.length ? "Ready for a documented baseline." : "Incomplete pipelines can create leakage, bias, or misleading evaluation."}</span></div></div>;
-}
-
-function ClassificationLab() {
-  const [threshold, setThreshold] = useState(0.5);
-  const examples = [{ label: 1, score: 0.92 }, { label: 1, score: 0.81 }, { label: 1, score: 0.58 }, { label: 1, score: 0.32 }, { label: 0, score: 0.76 }, { label: 0, score: 0.44 }, { label: 0, score: 0.21 }, { label: 0, score: 0.08 }];
-  const matrix = examples.reduce((result, item) => { const predicted = item.score >= threshold ? 1 : 0; result[`${item.label}${predicted}`] += 1; return result; }, { "11": 0, "10": 0, "01": 0, "00": 0 });
-  const precision = matrix["11"] / Math.max(1, matrix["11"] + matrix["01"]); const recall = matrix["11"] / Math.max(1, matrix["11"] + matrix["10"]);
-  return <div className="ml-lab"><div className="ml-lab__intro"><span className="ml-kicker">CLASSIFICATION LAB</span><h3>Move the decision threshold</h3><p>This fictional detector outputs a score between 0 and 1. A threshold turns that score into a class. Lowering it catches more positives, but may create more false alarms.</p></div><label className="ml-range-label">Threshold <output>{threshold.toFixed(2)}</output><input type="range" min="0.1" max="0.9" step="0.05" value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} /></label><div className="ml-confusion"><div><span>Predicted positive</span><strong>{matrix["11"]}</strong><small>True positive</small></div><div><span>Predicted positive</span><strong>{matrix["01"]}</strong><small>False positive</small></div><div><span>Predicted negative</span><strong>{matrix["10"]}</strong><small>False negative</small></div><div><span>Predicted negative</span><strong>{matrix["00"]}</strong><small>True negative</small></div></div><div className="ml-score"><Stat label="Precision" value={`${Math.round(precision * 100)}%`} /><Stat label="Recall" value={`${Math.round(recall * 100)}%`} /><span>At this threshold, the model finds {Math.round(recall * 100)}% of positives and is correct {Math.round(precision * 100)}% of the time when it predicts positive.</span></div></div>;
-}
-
-function ValidationLab() {
-  const [checks, setChecks] = useState([]); const items = ["Data ranges and missingness", "Representative subgroups", "Cross-validation", "Error analysis", "Drift and outliers", "Human and regulatory review"];
-  const toggle = (item) => setChecks((current) => current.includes(item) ? current.filter((value) => value !== item) : [...current, item]);
-  return <div className="ml-lab"><div className="ml-lab__intro"><span className="ml-kicker">VALIDATION LAB</span><h3>Validate across the whole lifecycle</h3><p>Reliable findings require checks before training, during model development, before release, and after deployment.</p></div><div className="ml-validation-grid">{items.map((item) => <button type="button" className={checks.includes(item) ? "active" : ""} aria-pressed={checks.includes(item)} onClick={() => toggle(item)} key={item}><span>{checks.includes(item) ? "✓" : "○"}</span>{item}</button>)}</div><div className="ml-score"><Stat label="Validation coverage" value={`${checks.length}/${items.length}`} /><span>{checks.length === items.length ? "A complete validation story is ready to explain." : "Validation is more than a single test-set score."}</span></div></div>;
+  return (
+    <div className="ml-engineering__check">
+      <div><p className="ml-engineering__eyebrow">Fast comprehension check</p><strong>{current.question}</strong></div>
+      <div className="ml-engineering__check-options">{current.answers.map((option, index) => <button type="button" key={option} className={answer === index ? (index === current.correct ? "correct" : "incorrect") : ""} onClick={() => choose(index)}>{String.fromCharCode(65 + index)}. {option}</button>)}</div>
+      {answer !== null && <p className={answer === current.correct ? "ml-engineering__check-result correct" : "ml-engineering__check-result incorrect"}>{answer === current.correct ? "Correct. " : "Not quite. "}{current.explanation}</p>}
+      <button type="button" className="ml-engineering__next" onClick={() => { setQuestion((value) => (value + 1) % checks.length); setAnswer(null); }}>Next check →</button>
+    </div>
+  );
 }
 
 function MachineLearningChapter() {
-  const [query, setQuery] = useState("");
-  const glossary = useMemo(() => [
-    ["Artificial intelligence", "The broad field of systems performing tasks associated with human intelligence."],
-    ["Machine learning", "A family of methods that learn patterns from data to make predictions, decisions, or groupings."],
-    ["Generative AI", "Models and systems that create new text, images, audio, code, or other content."],
-    ["Large language model", "A generative model trained to represent and predict language tokens."],
-    ["Feature", "An input variable used by a model, such as transaction amount, temperature, or a word representation."],
-    ["Label / target", "The expected answer or outcome used in supervised learning."],
-    ["Classification", "Predicting a category such as fraud/not fraud, a product class, or a diagnosis."],
-    ["Regression", "Predicting a continuous numerical outcome such as price, demand, or temperature."],
-    ["Clustering", "Grouping similar examples without predefined labels."],
-    ["Principal component analysis", "A dimensionality-reduction technique that retains important variation in fewer components."],
-    ["Data leakage", "Information from outside the allowed training process improperly influencing a model."],
-    ["Overfitting", "Learning training-specific noise so performance falls on new examples."],
-    ["Cross-validation", "Repeatedly training and evaluating on different data folds to estimate generalization."],
-    ["Model drift", "A change in live data or relationships that causes production performance to degrade."],
-    ["Fairness", "A family of goals for reducing harmful or unjustified differences in model outcomes."],
-    ["Interpretability", "How easily people can understand why a model produced an output."],
-    ["Feature engineering", "Creating or transforming inputs so they better express the problem's signal."],
-    ["Baseline", "A simple reference model used to determine whether a more complex approach adds value."],
-  ].filter(([term, definition]) => `${term} ${definition}`.toLowerCase().includes(query.toLowerCase())), [query]);
+  return (
+    <main className="ml-engineering">
+      <section className="ml-engineering__hero" id="ml-overview">
+        <div className="ml-engineering__hero-content">
+          <div>
+            <p className="section-label">FIELD GUIDE / D789 / BUILD IT</p>
+            <h1>Machine learning is code around data.</h1>
+            <p className="ml-engineering__lede">Learn the engineering loop: shape data, fit a model, inspect the behavior, and ship a decision you can explain.</p>
+            <div className="ml-engineering__hero-actions"><a href="#ml-map">Start with the loop ↓</a><span>5 short labs · Python examples</span></div>
+          </div>
+          <div className="ml-engineering__terminal" aria-label="Machine learning engineering loop"><div><span>ml_pipeline.py</span><i>● ● ●</i></div><pre><code>{"data → features → model\n              ↓\n       prediction → decision\n              ↓\n       test → monitor → improve"}</code></pre><strong>Make the behavior visible.</strong></div>
+        </div>
+      </section>
 
-  return <main className="ml-chapter">
-    <section className="ml-hero" id="ml-overview"><div className="ml-hero__content"><div><p className="ml-eyebrow"><span /> FIELD GUIDE / D789</p><h1>Machine<br /><em>Learning</em><br />in context</h1><p className="ml-lede">A practical study guide for Applied Machine Learning for Business Solutions: frame the question, prepare the data, select the model, validate the evidence, and communicate a decision.</p><div className="ml-hero__meta"><span>34 source PDFs</span><span>5 course sections</span><span>Data → model → decision</span></div></div><div className="ml-orbit"><span>DATA</span><span>MODEL</span><span>DECISION</span><div>ML</div></div></div></section>
+      <section className="ml-engineering__section ml-engineering__section--map" id="ml-map">
+        <div className="ml-engineering__content">
+          <SectionHeader number="01" eyebrow="the loop" title="Do less memorizing. Trace the system." description="The useful question is not “which algorithm is the answer?” It is “what code turns these inputs into a trustworthy decision?”" />
+          <div className="ml-engineering__loop">{learningLoop.map(([number, title, description, anchor]) => <a href={`#${anchor}`} key={title}><span>{number}</span><strong>{title}</strong><p>{description}</p></a>)}</div>
+        </div>
+      </section>
 
-    <section className="ml-section ml-section--intro" id="ml-map"><div className="ml-content"><p className="ml-kicker">D789 COURSE MAP</p><h2>Every useful model begins with a better question.</h2><p className="ml-copy">The course material moves from AI foundations to model selection, dataset construction, application, validation, and communication. Use the map to orient yourself before diving into an algorithm.</p><div className="ml-course-map">{courseSections.map((section) => <article key={section.number}><span className="ml-course-map__number">{section.number}</span><h3>{section.title}</h3><p>{section.summary}</p><div className="ml-source-chips">{section.sources.map((source) => <span key={source}>{source}</span>)}</div></article>)}</div></div></section>
+      <section className="ml-engineering__section" id="ml-prepare">
+        <div className="ml-engineering__content">
+          <span id="ml-preprocessing" className="ml-engineering__anchor-target" />
+          <SectionHeader number="02" eyebrow="prepare" title="The dataset is part of the implementation." description="Rows, columns, missing values, encodings, and the train/test boundary all change what the model can learn." />
+          <PipelineLab />
+        </div>
+      </section>
 
-    <section className="ml-section" id="ml-foundations"><div className="ml-content"><ModuleHeading number="01" title="AI, ML, systems, and opportunities" description="Build the vocabulary and project context needed to choose a useful machine learning solution." /><div className="ml-grid"><article><h3>AI is a field; ML is one way to build capability</h3><div className="ml-quick-list"><div><strong>Capability</strong><ul><li><b>Narrow AI:</b> designed for a defined task and limited context.</li><li><b>General and superintelligent AI:</b> theoretical categories, not assumptions about a deployed product.</li></ul></div><div><strong>Behavior</strong><ul><li><b>Reactive:</b> responds to current input without memory.</li><li><b>Limited memory:</b> uses recent or historical data.</li><li><b>Theory of mind:</b> remains a theoretical capability.</li></ul></div><div><strong>Learning modes</strong><ul><li><b>Supervised:</b> learns from labeled examples.</li><li><b>Unsupervised:</b> finds patterns without labels.</li><li><b>Reinforcement:</b> learns from actions and rewards.</li></ul></div></div></article><div className="ml-neural-card" data-gsap-card><span className="ml-kicker">SYSTEM VIEW</span><h3>Frameworks package the lifecycle</h3><p>Libraries and platforms support numerical computing, tabular data, NLP, deep learning, preprocessing, training, evaluation, visualization, and deployment. Choose based on ease of use, performance, hardware compatibility, reproducibility, and community support.</p><div className="ml-stack"><span>Question + data</span><span>Library / framework</span><span>Model + evaluation</span><span>Deployment + monitoring</span></div></div></div><div className="ml-mode-grid">{learningModes.map(([name, description, uses]) => <div key={name}><strong>{name}</strong><span>{description}</span><small>{uses}</small></div>)}</div><div className="ml-platform-grid"><article><strong>Open-source libraries</strong><span>Traditional ML, numerical arrays, tabular analysis, NLP, and neural-network training.</span></article><article><strong>Off-the-shelf tools</strong><span>Weka provides preprocessing, classification, regression, clustering, association rules, a workbench, and a command line. RapidMiner emphasizes drag-and-drop workflows, automation, tuning, and visualization.</span></article><article><strong>Build or buy</strong><span>Compare coding flexibility, control, data sensitivity, scale, cost, maintenance, and the skills of the team.</span></article></div></div></section>
+      <section className="ml-engineering__section ml-engineering__section--alt" id="ml-fit">
+        <div className="ml-engineering__content">
+          <span id="ml-models" className="ml-engineering__anchor-target" />
+          <SectionHeader number="03" eyebrow="fit" title="Pick the smallest model that explains the signal." description="These are implementation families, not magic buttons. Start with a baseline you can inspect, then earn complexity with evidence." />
+          <div className="ml-engineering__algorithm-grid">{algorithmCards.map(([name, goal, description]) => <article key={name}><span>{goal}</span><h3>{name}</h3><p>{description}</p></article>)}</div>
+          <RegressionLab />
+          <KMeansLab />
+          <NeuralNetworkLab />
+        </div>
+      </section>
 
-    <section className="ml-section ml-section--alt" id="ml-generative"><div className="ml-content"><ModuleHeading number="02" title="Generative AI and model families" description="Distinguish a learned model from the platform, tools, and governance that surround it." /><div className="ml-grid"><article><h3>Different families learn and generate differently</h3><div className="ml-quick-list"><div><strong>Transformers and LLMs</strong><span>Use attention to model relationships in sequences. Large language models generate language; multimodal systems can connect text, image, audio, or video representations.</span></div><div><strong>Diffusion models</strong><span>Learn to reverse a denoising process and are common for image, audio, and video generation.</span></div><div><strong>GANs, VAEs, flow-based models, and NeRFs</strong><span>Different approaches to learning and sampling distributions, compression, representation learning, and three-dimensional scene reconstruction.</span></div><div><strong>Platform ≠ model</strong><span>A platform may package models with an interface, tools, context handling, safety systems, data controls, and governance.</span></div></div></article><div className="ml-platform-card" data-gsap-card><span className="ml-kicker">BUSINESS CHECK</span><h3>Use the smallest capable system</h3><p>Protect sensitive inputs, measure output quality, test failure modes, document limitations, and keep a human accountable for consequential decisions. Capability claims should be tested against the actual input and output path.</p><div className="ml-stack"><span>Application</span><span>Orchestration</span><span>Model</span><span>Data + compute</span></div></div></div></div></section>
+      <section className="ml-engineering__section" id="ml-evaluate">
+        <div className="ml-engineering__content">
+          <SectionHeader number="04" eyebrow="evaluate" title="A score is not evidence until you inspect the errors." description="Accuracy can hide the failure mode. Use the metric and threshold that match the decision cost, then look at the examples that went wrong." />
+          <EvaluationLab />
+          <QuickCheck />
+        </div>
+      </section>
 
-    <section className="ml-section" id="ml-learning"><div className="ml-content"><ModuleHeading number="03" title="Learning goals and algorithm families" description="The target, data structure, and decision cost narrow the algorithm search space." /><div className="ml-learning-flow"><div><b>Input features</b><span>Rows become representations.</span></div><i>→</i><div><b>Model</b><span>Parameters combine features into a prediction.</span></div><i>→</i><div><b>Loss / objective</b><span>Output is compared with the goal.</span></div><i>→</i><div><b>Update / select</b><span>Parameters or models improve.</span></div></div><div className="ml-algorithm-grid">{algorithmFamilies.map(([name, goal, data, note]) => <article key={name}><span>{goal}</span><h3>{name}</h3><strong>{data}</strong><p>{note}</p></article>)}</div><div className="ml-callout"><b>Algorithm best practice:</b> define the problem and success criteria, collect and prepare data, split it, train a baseline, evaluate with a fitting metric, compare alternatives, and refine. A more complex model is not automatically a better model.</div></div></section>
-
-    <section className="ml-section" id="ml-data"><div className="ml-content"><ModuleHeading number="04" title="Construct, integrate, and organize the dataset" description="A model can only learn from the representation, provenance, and quality of the data it receives." /><div className="ml-process"><div><b>01</b><strong>Frame</strong><span>Define the question, target, users, harm, and success measure.</span></div><div><b>02</b><strong>Profile</strong><span>Inspect types, distributions, ranges, provenance, and completeness.</span></div><div><b>03</b><strong>Integrate</strong><span>Align schemas, keys, date formats, units, and feature meaning across sources.</span></div><div><b>04</b><strong>Curate</strong><span>Remove duplicates, resolve inconsistencies, and retain relevant information.</span></div><div><b>05</b><strong>Prepare</strong><span>Encode, scale, transform, tokenize, reduce, and construct useful features.</span></div><div><b>06</b><strong>Split</strong><span>Separate training, validation, and test data without leakage.</span></div></div><div className="ml-grid ml-grid--spaced"><article><h3>Data integration is more than a merge</h3><div className="ml-quick-list"><div><strong>Profile and analyze</strong><span>Understand structure, relationships, types, completeness, and source quality.</span></div><div><strong>Map the schema</strong><span>Define how source fields correspond, resolve naming conflicts, and standardize formats.</span></div><div><strong>Merge and validate</strong><span>Check for lost rows, duplicate records, conflicting values, and consistent feature meaning.</span></div></div></article><DataPrepLab /></div></div></section>
-
-    <section className="ml-section ml-section--alt" id="ml-preprocessing"><div className="ml-content"><ModuleHeading number="05" title="Preprocessing, features, and data issues" description="Transform raw structured and unstructured data while preserving meaning and preventing leakage." /><div className="ml-grid"><article><h3>Transform the representation</h3><div className="ml-quick-list"><div><strong>Structured data</strong><span>Normalize or scale numeric values, encode categories without inventing false order, and standardize units.</span></div><div><strong>Text, image, and audio</strong><span>Tokenize text; consider stemming, lemmatization, punctuation, and stopwords. Resize, normalize, or augment images. Represent speech with suitable features.</span></div><div><strong>Reduce the workload</strong><span>Use sampling, aggregation, feature selection, or PCA to reduce dimensions while retaining useful information.</span></div><div><strong>Case-study practice</strong><span>Apply preparation to resumes and job descriptions, product-review term frequency, occupation descriptions, and industrial equipment data.</span></div></div></article><article><h3>Anticipate data issues</h3><div className="ml-risk-grid">{dataIssues.map(([title, description]) => <div key={title}><strong>{title}</strong><span>{description}</span></div>)}</div></article></div><div className="ml-feature-grid">{featureMethods.map(([title, description]) => <article key={title}><strong>{title}</strong><p>{description}</p></article>)}</div></div></section>
-
-    <section className="ml-section" id="ml-models"><div className="ml-content"><ModuleHeading number="06" title="Align the model with the problem" description="Use target type and data characteristics as a starting point, then compare models against practical constraints." /><ModelPicker /><div className="ml-alignment-table"><div><strong>Problem</strong><strong>Target / data</strong><strong>Good starting points</strong><strong>Evidence</strong></div><div><b>Binary classification</b><span>Two labels</span><span>Logistic regression, SVM, decision tree, random forest</span><span>Precision, recall, F1, ROC/AUC, confusion matrix</span></div><div><b>Multiclass classification</b><span>Three or more categories</span><span>Decision tree, random forest, boosting, neural network</span><span>Per-class precision/recall, macro or weighted averages</span></div><div><b>Regression</b><span>Continuous number</span><span>Linear, polynomial, ridge/lasso, boosting, neural network</span><span>RMSE, MAE, R², residual analysis</span></div><div><b>Clustering</b><span>No labels; similarity structure</span><span>K-means, hierarchical, DBSCAN, Gaussian mixture</span><span>Silhouette, Davies–Bouldin, domain usefulness</span></div><div><b>Reduction / discovery</b><span>Many correlated features</span><span>PCA, feature selection, association rules</span><span>Variance retained, interpretability, useful patterns</span></div></div><div className="ml-grid ml-grid--metrics"><article><h3>Performance metrics are decision tools</h3><div className="ml-model-table">{metrics.map(([name, definition, use]) => <div key={name}><b>{name}</b><span>{definition}. Best fit: {use}.</span></div>)}</div></article><MetricLab /></div><ClassificationLab /></div></section>
-
-    <section className="ml-section ml-section--alt" id="ml-case-studies"><div className="ml-content"><ModuleHeading number="07" title="Clusters, categories, and real-world alignment" description="The same organization may use different model types for different questions and data conditions." /><div className="ml-grid ml-case-grid">{caseStudies.map(([domain, data, model, description]) => <article key={domain}><span className="ml-kicker">{domain}</span><h3>{model}</h3><strong>{data}</strong><p>{description}</p></article>)}</div><p className="ml-callout"><b>Selection rule:</b> define the problem first, inspect sample size, dimensionality, feature type, distribution, linearity, interactions, noise, outliers, and missingness, then weigh accuracy against interpretability, training time, resource cost, and operational risk.</p></div></section>
-
-    <section className="ml-section" id="ml-validation"><div className="ml-content"><ModuleHeading number="08" title="Interpret and validate findings" description="Validation is a multistage process across data, training, release, and production—not a one-time score." /><div className="ml-grid"><article><h3>Read the output in context</h3><div className="ml-quick-list"><div><strong>Classification</strong><span>Use confusion matrices to inspect true positives, true negatives, false positives, and false negatives. Thresholds change the trade-off between sensitivity and specificity.</span></div><div><strong>Regression</strong><span>Compare predicted and actual values, inspect residuals, and use RMSE or MAE to understand error in target units.</span></div><div><strong>Generalization</strong><span>Use held-out data and cross-validation to identify overfitting, underfitting, and unstable performance.</span></div><div><strong>Context</strong><span>Combine statistics with domain expertise and examine the practical consequences of errors across subgroups.</span></div></div></article><ValidationLab /></div></div></section>
-
-    <section className="ml-section ml-section--alt" id="ml-communication"><div className="ml-content"><ModuleHeading number="09" title="Visualize, report, and recommend" description="Translate technical findings into a clear story that helps each stakeholder make a better decision." /><div className="ml-visualization-grid">{visualizations.map(([title, description]) => <article key={title}><strong>{title}</strong><span>{description}</span></article>)}</div><div className="ml-grid ml-grid--spaced"><article><h3>Communication checklist</h3><div className="ml-quick-list"><div><strong>Plan</strong><span>Identify the audience, decision, constraints, and the one message the evidence can support.</span></div><div><strong>Tell the story</strong><span>Move from context to finding to implication. Use concise writing, relevant terminology, and visuals with labels and titles.</span></div><div><strong>Be honest</strong><span>Show uncertainty, limitations, data scope, error costs, and what the model should not be used for.</span></div><div><strong>Recommend action</strong><span>State the next step, owner, success measure, monitoring plan, and decision point.</span></div></div></article><div className="ml-governance-card"><span className="ml-kicker">VISUALIZATION PRACTICE</span><h3>Clarity beats decoration</h3><ul><li>Keep the message simple and the scale accurate.</li><li>Use consistent colors, fonts, labels, and legends.</li><li>Use interactivity only when it helps people explore.</li><li>Match the chart to the data and decision.</li><li>Never let a visual imply more certainty than the evidence supports.</li></ul></div></div></div></section>
-
-    <section className="ml-section" id="ml-responsible"><div className="ml-content"><ModuleHeading number="10" title="Data-driven decisions and responsible production" description="A machine learning project succeeds when evidence, people, and operations remain aligned after deployment." /><div className="ml-grid"><article><h3>Common failure modes</h3><div className="ml-risk-grid"><div><strong>Data quality</strong><span>Missing, stale, biased, duplicated, or unrepresentative data.</span></div><div><strong>Fairness and privacy</strong><span>Unequal impact, opaque decisions, inappropriate use, or exposure of sensitive data.</span></div><div><strong>Security</strong><span>Poisoning, adversarial inputs, prompt injection, data exfiltration, or leaked secrets.</span></div><div><strong>Operations</strong><span>Drift, latency, cost, outages, version mismatch, or unreviewed vendor changes.</span></div></div></article><div className="ml-governance-card"><span className="ml-kicker">MINIMUM GOVERNANCE</span><ul><li>Named model, data, and business owners</li><li>Documented purpose, assumptions, and limitations</li><li>Versioned data, code, features, prompts, and models</li><li>Human review for high-impact decisions</li><li>Audit trail, incident path, and rollback plan</li><li>Monitoring for drift, quality, fairness, and cost</li><li>Retirement criteria when the model no longer serves its purpose</li></ul></div></div><p className="ml-callout"><b>Data-driven does not mean data-only:</b> use evidence to frame questions, test assumptions, reduce risk, and align with business goals. Domain expertise, ethics, privacy, accessibility, contracts, and applicable regulations still matter.</p></div></section>
-
-    <section className="ml-section ml-section--glossary" id="ml-glossary"><div className="ml-content"><p className="ml-kicker">REFERENCE / SEARCHABLE</p><h2>Machine learning glossary</h2><input className="ml-search" aria-label="Search machine learning glossary" placeholder="Search a term" value={query} onChange={(e) => setQuery(e.target.value)} /><div className="ml-glossary">{glossary.map(([term, definition]) => <article key={term}><strong>{term}</strong><p>{definition}</p></article>)}</div><details className="ml-source-index"><summary>Show the course PDFs represented on this page</summary><div>{courseSections.map((section) => <article key={section.number}><strong>SECTION {section.number} · {section.title}</strong><ul>{section.sources.map((source) => <li key={source}>{source}.pdf</li>)}</ul></article>)}</div></details><div className="ml-sources"><p className="ml-kicker">EXTERNAL STARTING POINTS</p><a href="https://www.nist.gov/itl/ai-risk-management-framework" target="_blank" rel="noreferrer">NIST AI Risk Management Framework <span>AI risk management</span></a><a href="https://scikit-learn.org/stable/user_guide.html" target="_blank" rel="noreferrer">Scikit-learn user guide <span>Classical ML methods</span></a><a href="https://www.tensorflow.org/guide" target="_blank" rel="noreferrer">TensorFlow guides <span>Neural network workflows</span></a><a href="https://pytorch.org/docs/stable/index.html" target="_blank" rel="noreferrer">PyTorch documentation <span>Deep learning framework</span></a></div></div></section>
-  </main>;
+      <section className="ml-engineering__section ml-engineering__section--alt" id="ml-responsible">
+        <div className="ml-engineering__content">
+          <SectionHeader number="05" eyebrow="operate" title="A model is production code with a feedback loop." description="Version the data and model, log the path to each prediction, watch for drift, and keep a person accountable for consequential decisions." />
+          <div className="ml-engineering__production-grid"><article><span className="ml-engineering__eyebrow">Before release</span><h3>Make it reproducible.</h3><p>Pin dependencies, version features, record training data, document assumptions, and test representative subgroups.</p></article><article><span className="ml-engineering__eyebrow">After release</span><h3>Make it observable.</h3><p>Track input drift, output quality, latency, cost, failures, and the human override path.</p></article><article><span className="ml-engineering__eyebrow">When it fails</span><h3>Make it reversible.</h3><p>Keep a baseline, define rollback criteria, and give the team a clear incident owner.</p></article></div>
+        </div>
+      </section>
+    </main>
+  );
 }
 
 export default MachineLearningChapter;
